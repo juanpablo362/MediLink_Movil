@@ -2,22 +2,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 
 class MedilinkLogo extends StatelessWidget {
-  const MedilinkLogo({super.key});
+  const MedilinkLogo({super.key, this.compacto = false});
+
+  final bool compacto;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        CustomPaint(size: Size(48, 48), painter: _MarcaPainter()),
-        SizedBox(width: 12),
-        Text(
-          'MediLink',
-          style: TextStyle(
-            color: medilinkInk,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
+        CustomPaint(
+          size: Size.square(compacto ? 32 : 48),
+          painter: const _MarcaPainter(),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            'MediLink',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: medilinkInk,
+              fontSize: compacto ? 20 : 28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
+            ),
           ),
         ),
       ],

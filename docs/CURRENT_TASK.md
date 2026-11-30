@@ -1,5 +1,7 @@
 # CURRENT_TASK.md — MediLink
 
+> Trabajo móvil autorizado el 30/11/2026: implementar y publicar el prototipo Flutter del paciente en la rama `feat/prototipo`. Véase [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Este trabajo utiliza datos ficticios y no modifica los contratos ni los criterios del incremento web INC-01 descrito a continuación.
+
 **Incremento:** INC-01 — Registro de órdenes con operación offline y gestión segura de resultados PDF  
 **Estado:** Especificación propuesta; pendiente de validación del equipo  
 **Versión:** 1.0  

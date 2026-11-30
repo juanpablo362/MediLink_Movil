@@ -27,12 +27,16 @@ class _MedilinkAppState extends State<MedilinkApp> {
       builder: (context, _) {
         return MaterialApp(
           title: 'MediLink',
+          debugShowCheckedModeBanner: false,
           locale: const Locale('es'),
           supportedLocales: const [Locale('es')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: medilinkTheme(),
           home: _sesion.activa
-              ? PacienteShell(sesion: _sesion)
+              ? PacienteShell(
+                  key: ValueKey(_sesion.paciente!.id),
+                  sesion: _sesion,
+                )
               : AccesoPage(sesion: _sesion),
         );
       },

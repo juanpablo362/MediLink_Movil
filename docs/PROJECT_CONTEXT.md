@@ -1,5 +1,7 @@
 # PROJECT_CONTEXT.md — MediLink
 
+> Actualización de alcance (30/11/2026): la solicitud explícita del usuario autoriza un prototipo independiente del paciente en Flutter, en `feat/prototipo`. Su alcance y límites se documentan en [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Las exclusiones de Flutter que siguen corresponden al incremento web INC-01, no a este prototipo de demostración.
+
 **Proyecto:** MediLink  
 **Asignatura:** Desarrollo Móvil Integral  
 **Entregable:** 3 — Paquete de contexto y especificación del incremento  

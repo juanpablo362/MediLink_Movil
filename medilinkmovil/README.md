@@ -9,7 +9,9 @@ flutter pub get
 flutter run
 ```
 
-En acceso, cualquier usuario y contraseña no vacíos abren el historial. Los estudios son ficticios. El resto de las pantallas dice «En construcción».
+Pulsa **Explorar demostración** para recorrer el prototipo como Andrea. También puedes usar los usuarios `andrea` o `roberto` con cualquier contraseña no vacía, o los enlaces `demo-andrea` / `demo-roberto`.
+
+Incluye Inicio, Estudios con búsqueda y filtros, detalle y seguimiento, vista previa y exportación de PDF de muestra, visor ilustrativo de imágenes, Avisos, Cuenta y Ayuda. Los datos y los documentos son ficticios; la autenticación, la API, FCM y un visor DICOM clínico quedan pendientes de integración.
 
 ```powershell
 flutter analyze

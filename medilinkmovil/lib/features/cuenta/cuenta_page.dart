@@ -1,11 +1,173 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/ui/en_construccion_page.dart';
+import 'package:medilinkmovil/core/session/sesion_controller.dart';
+import 'package:medilinkmovil/core/theme/medilink_theme.dart';
+import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 
 class CuentaPage extends StatelessWidget {
-  const CuentaPage({super.key});
+  const CuentaPage({super.key, required this.sesion, required this.onAyuda});
+  final SesionController sesion;
+  final VoidCallback onAyuda;
+  Future<void> _cerrar(BuildContext context) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Salir de MediLink?'),
+        content: const Text(
+          'Volverás a la pantalla de acceso. Los filtros y los avisos leídos de esta sesión se restablecerán.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Continuar aquí'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Salir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmado == true) sesion.cerrar();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const EnConstruccionPage();
+    final p = sesion.paciente!;
+    return PaginaPaciente(
+      children: [
+        const EncabezadoPaciente(
+          titulo: 'Mi cuenta.',
+          descripcion: 'Tu información, en un solo lugar.',
+          etiqueta: 'ESTE ES TU ESPACIO',
+        ),
+        Superficie(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 32,
+                backgroundColor: const Color(0xFFE6EEE7),
+                foregroundColor: medilinkInk,
+                child: Text(
+                  p.iniciales,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                p.nombreCompleto,
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: medilinkInk,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Paciente de demostración',
+                style: TextStyle(color: medilinkTextoSecundario, fontSize: 14),
+              ),
+              const Divider(height: 36),
+              _dato('Fecha de nacimiento', p.nacimiento),
+              _dato('Teléfono', p.telefono),
+              _dato('Correo', p.correo),
+              const SizedBox(height: 4),
+              const Text(
+                'Para corregir algún dato, comunícate con tu laboratorio.',
+                style: TextStyle(
+                  color: medilinkTextoSecundario,
+                  fontSize: 14,
+                  height: 1.6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Superficie(
+          color: const Color(0xFFEDF4EF),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.shield_outlined, color: medilinkInk),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Tu acceso personal',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      sesion.expiracion == null
+                          ? 'Esta sesión de prueba vive en memoria y termina al cerrar la aplicación o salir.'
+                          : 'Enlace de muestra vigente hasta ${_fecha(sesion.expiracion!)}. Compártelo solo con personas de confianza.',
+                      style: const TextStyle(
+                        color: medilinkTextoSecundario,
+                        fontSize: 14,
+                        height: 1.6,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        OutlinedButton.icon(
+          onPressed: onAyuda,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(50),
+          ),
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: const Text('Ayuda y contacto'),
+        ),
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: () => _cerrar(context),
+          style: TextButton.styleFrom(
+            minimumSize: const Size.fromHeight(50),
+            foregroundColor: medilinkCoralDark,
+          ),
+          icon: const Icon(Icons.logout),
+          label: const Text('Cerrar sesión'),
+        ),
+        const NotaDemo(),
+      ],
+    );
   }
+
+  Widget _dato(String titulo, String valor) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          style: const TextStyle(fontSize: 14, color: medilinkTextoSecundario),
+        ),
+        const SizedBox(height: 5),
+        SelectableText(
+          valor,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: medilinkInk,
+          ),
+        ),
+      ],
+    ),
+  );
+  String _fecha(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }

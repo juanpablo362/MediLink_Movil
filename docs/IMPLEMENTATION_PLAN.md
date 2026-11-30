@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN.md — MediLink
 
+> Plan adicional autorizado el 30/11/2026: completar acceso, inicio, historial, detalle, PDF de muestra, avisos, cuenta y ayuda en Flutter; verificar formato, análisis, pruebas y compilación; publicar la rama `feat/prototipo`. Alcance y guion en [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). El plan INC-01 que sigue conserva su alcance web.
+
 **Incremento:** INC-01 — Órdenes, sincronización offline y PDF privados  
 **Estado:** Plan propuesto, no cronograma aprobado  
 **Documentos relacionados:** `PROJECT_CONTEXT.md` · `CURRENT_TASK.md`
