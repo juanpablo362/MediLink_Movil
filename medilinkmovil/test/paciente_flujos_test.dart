@@ -5,6 +5,7 @@ import 'package:medilinkmovil/app.dart';
 Future<void> abrirDemo(WidgetTester tester) async {
   await tester.pumpWidget(const MedilinkApp());
   await tester.ensureVisible(find.text('Explorar demostración'));
+    await tester.pumpAndSettle();
   await tester.tap(find.text('Explorar demostración'));
   await tester.pumpAndSettle();
 }
@@ -19,10 +20,12 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(const MedilinkApp());
       await tester.ensureVisible(find.text('Entrar'));
+    await tester.pumpAndSettle();
       await tester.tap(find.text('Entrar'));
       await tester.pumpAndSettle();
       expect(find.text('Escribe tu usuario.'), findsOneWidget);
       await tester.ensureVisible(find.text('Explorar demostración'));
+    await tester.pumpAndSettle();
       await tester.tap(find.text('Explorar demostración'));
       await tester.pumpAndSettle();
       expect(find.text('Hola, Andrea.'), findsOneWidget);
@@ -36,6 +39,7 @@ void main() {
       expect(find.text('1 estudio encontrado'), findsOneWidget);
       expect(find.text('Perfil de lípidos'), findsNothing);
       await tester.ensureVisible(find.text('Ver resultado'));
+    await tester.pumpAndSettle();
       await tester.tap(find.text('Ver resultado'));
       await tester.pumpAndSettle();
       expect(find.text('Detalle del estudio'), findsOneWidget);
@@ -56,6 +60,7 @@ void main() {
     await tester.tap(find.text('En proceso 1'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Consultar estado'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Consultar estado'));
     await tester.pumpAndSettle();
     expect(find.text('Tu estudio está en proceso'), findsOneWidget);
@@ -68,6 +73,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MedilinkApp());
     await tester.ensureVisible(find.text('Abrir con enlace'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Abrir con enlace'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('enlace')), 'demo-vencido');
@@ -95,12 +101,14 @@ void main() {
     await tester.tap(find.text('Cuenta'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salir'));
     await tester.pumpAndSettle();
     expect(find.text('Hola, Andrea.'), findsNothing);
     await tester.ensureVisible(find.text('Explorar demostración'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Explorar demostración'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avisos'));
