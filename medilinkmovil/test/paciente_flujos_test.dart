@@ -44,7 +44,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Detalle del estudio'), findsOneWidget);
       expect(find.text('Andrea Salgado Núñez'), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text('1 estudio encontrado'), findsOneWidget);
       expect(tester.takeException(), isNull);

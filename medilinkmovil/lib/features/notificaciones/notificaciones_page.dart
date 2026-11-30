@@ -25,17 +25,19 @@ class NotificacionesPage extends StatelessWidget {
           descripcion: 'Novedades sobre tus estudios.',
           etiqueta: 'AL TANTO DE TU SALUD',
         ),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  '$pendientes sin leer',
-                  style: const TextStyle(
-                    color: medilinkTextoSecundario,
-                    fontSize: 14,
-                  ),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                '$pendientes sin leer',
+                style: const TextStyle(
+                  color: medilinkTextoSecundario,
+                  fontSize: 14,
                 ),
               ),
             ),
