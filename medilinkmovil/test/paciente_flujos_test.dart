@@ -5,7 +5,7 @@ import 'package:medilinkmovil/app.dart';
 Future<void> abrirDemo(WidgetTester tester) async {
   await tester.pumpWidget(const MedilinkApp());
   await tester.ensureVisible(find.text('Explorar demostración'));
-    await tester.pumpAndSettle();
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Explorar demostración'));
   await tester.pumpAndSettle();
 }
@@ -20,12 +20,12 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(const MedilinkApp());
       await tester.ensureVisible(find.text('Entrar'));
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Entrar'));
       await tester.pumpAndSettle();
       expect(find.text('Escribe tu usuario.'), findsOneWidget);
       await tester.ensureVisible(find.text('Explorar demostración'));
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Explorar demostración'));
       await tester.pumpAndSettle();
       expect(find.text('Hola, Andrea.'), findsOneWidget);
@@ -39,7 +39,7 @@ void main() {
       expect(find.text('1 estudio encontrado'), findsOneWidget);
       expect(find.text('Perfil de lípidos'), findsNothing);
       await tester.ensureVisible(find.text('Ver resultado'));
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ver resultado'));
       await tester.pumpAndSettle();
       expect(find.text('Detalle del estudio'), findsOneWidget);
