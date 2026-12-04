@@ -8,6 +8,7 @@ import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
 
 import 'api_fixtures.dart';
+import 'consulta_helpers.dart';
 
 Future<void> pulsar(WidgetTester tester, String texto) async {
   final finder = find.text(texto);
@@ -21,13 +22,17 @@ Future<void> abrirReal(WidgetTester tester, SesionController sesion) async {
   await tester.pumpWidget(MedilinkApp(sesion: sesion));
   await pulsar(tester, 'Abrir con enlace');
   await tester.enterText(find.byKey(const Key('enlace')), tokenA);
-  await pulsar(tester, 'Consultar resultados');
+  await consultarEnlace(tester, sesion);
 }
 
 void main() {
   testWidgets(
     'enlace, estudios, detalle y cuenta presentan los datos autorizados del servidor',
     (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final sesion = SesionController(api: apiFixture());
       addTearDown(sesion.dispose);
       await abrirReal(tester, sesion);
@@ -56,6 +61,7 @@ void main() {
     tester,
   ) async {
     final descarga = Completer<http.Response>();
+    final solicitud = Completer<void>();
     var solicitado = false;
     final sesion = SesionController(
       api: apiFixture(
@@ -63,6 +69,7 @@ void main() {
           if (req.url.path.endsWith('/contacto')) return contactoFixture();
           if (req.url.path.contains('/archivos/')) {
             solicitado = true;
+            solicitud.complete();
             expect(req.url.path.endsWith('/dicom-real'), isTrue);
             return descarga.future;
           }
@@ -76,7 +83,10 @@ void main() {
     await pulsar(tester, 'Ver resultado');
     await tester.ensureVisible(find.text('Ver imágenes del estudio'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ver imágenes del estudio'));
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Ver imágenes del estudio'));
+      await solicitud.future.timeout(const Duration(seconds: 5));
+    });
     await tester.pump(const Duration(milliseconds: 400));
     expect(solicitado, isTrue);
     expect(find.text('Imágenes del estudio'), findsOneWidget);
@@ -86,7 +96,10 @@ void main() {
     );
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    descarga.complete(http.Response.bytes(dicomFixture(), 200));
+    await tester.runAsync(() async {
+      descarga.complete(http.Response.bytes(dicomFixture(), 200));
+      await Future<void>.delayed(Duration.zero);
+    });
     await tester.pumpAndSettle();
   });
   testWidgets(
@@ -108,9 +121,11 @@ void main() {
       final e = sesion.repositorio
           .listar(pacienteId: sesion.paciente!.id)
           .single;
-      await expectLater(
-        sesion.archivo(e, e.pdfs.single),
-        throwsA(isA<ErrorApi>()),
+      await tester.runAsync(
+        () => expectLater(
+          sesion.archivo(e, e.pdfs.single),
+          throwsA(isA<ErrorApi>()),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Detalle del estudio'), findsNothing);
@@ -138,7 +153,10 @@ void main() {
     expect(find.text('Consultando resultados…'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    respuesta.complete(jsonFixture(resultadosFixture()));
+    await tester.runAsync(() async {
+      respuesta.complete(jsonFixture(resultadosFixture()));
+      await Future<void>.delayed(Duration.zero);
+    });
     await tester.pumpAndSettle();
     expect(sesion.activa, isFalse);
     expect(find.text('Abrir con enlace'), findsOneWidget);

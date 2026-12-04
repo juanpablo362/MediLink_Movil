@@ -66,7 +66,10 @@ void main() {
       expect(sesion.activa, isTrue);
       expect(sesion.esDemo, isFalse);
       expect(
-        sesion.repositorio.listar().single.nombre,
+        sesion.repositorio
+            .listar(pacienteId: sesion.paciente!.id)
+            .single
+            .nombre,
         'Biometría del servidor',
       );
       expect(sesion.errorActualizacion, isNotNull);

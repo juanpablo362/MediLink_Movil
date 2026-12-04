@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 
 import 'api_fixtures.dart';
+import 'consulta_helpers.dart';
 
 Future<void> abrirDemo(WidgetTester tester) async {
   await tester.pumpWidget(const MedilinkApp());
@@ -91,13 +92,11 @@ void main() {
     await tester.tap(find.text('Abrir con enlace'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('enlace')), tokenA);
-    await tester.tap(find.text('Consultar resultados'));
-    await tester.pumpAndSettle();
+    await consultarEnlace(tester, sesion);
     expect(find.text('Este enlace ya venció'), findsOneWidget);
     expect(find.text('Tus estudios'), findsNothing);
     await tester.enterText(find.byKey(const Key('enlace')), tokenB);
-    await tester.tap(find.text('Consultar resultados'));
-    await tester.pumpAndSettle();
+    await consultarEnlace(tester, sesion);
     expect(find.text('Hola, Roberto.'), findsOneWidget);
     expect(find.text('Hola, Andrea.'), findsNothing);
     expect(tester.takeException(), isNull);
