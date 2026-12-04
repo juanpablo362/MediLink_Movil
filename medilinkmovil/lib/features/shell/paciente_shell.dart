@@ -38,7 +38,7 @@ class _PacienteShellState extends State<PacienteShell> {
             onCuenta: () => _irA(2),
           ),
           const NotificacionesPage(),
-          const CuentaPage(),
+          CuentaPage(sesion: widget.sesion),
         ],
       ),
       bottomNavigationBar: _BarraPaciente(indice: _indice, onChanged: _irA),
