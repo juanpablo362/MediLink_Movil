@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "520895921389",
+    "project_id": "medilink-ac3e7",
+    "storage_bucket": "medilink-ac3e7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:520895921389:android:2f231ac31a6e112d58a0e4",
+        "android_client_info": {
+          "package_name": "com.example.medilinkmovil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIi2CRbjx3XLVmPE9pEcPDbKBuSO7IxLM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

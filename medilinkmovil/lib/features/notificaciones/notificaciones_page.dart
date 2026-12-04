@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:medilinkmovil/core/notifications/push_notification_service.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 
 class NotificacionesPage extends StatefulWidget {
@@ -9,6 +13,9 @@ class NotificacionesPage extends StatefulWidget {
 }
 
 class _NotificacionesPageState extends State<NotificacionesPage> {
+  final PushNotificationService _push = PushNotificationService.instance;
+  StreamSubscription<RemoteMessage>? _suscripcionMensajes;
+  bool _pushActivadas = false;
   final List<_Notificacion> _notificaciones = [
     _Notificacion(
       titulo: 'Tus resultados ya están listos',
@@ -28,6 +35,85 @@ class _NotificacionesPageState extends State<NotificacionesPage> {
       noLeida: false,
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _suscripcionMensajes = _push.messages.listen(_agregarMensajePush);
+    _cargarEstadoPermisos();
+    final mensajeInicial = _push.takeInitialMessage();
+    if (mensajeInicial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _agregarMensajePush(mensajeInicial);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _suscripcionMensajes?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _cargarEstadoPermisos() async {
+    final settings = await _push.settings;
+    if (!mounted) return;
+    setState(() {
+      _pushActivadas =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+    });
+  }
+
+  Future<void> _configurarPush() async {
+    final token = await _push.requestPermissionAndGetToken();
+    if (!mounted) return;
+
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se activaron las notificaciones.')),
+      );
+      return;
+    }
+
+    setState(() => _pushActivadas = true);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Notificaciones push activadas'),
+        content: SelectableText(
+          'Token de este dispositivo para enviar una prueba desde Firebase Console:\n\n$token',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _agregarMensajePush(RemoteMessage mensaje) {
+    final titulo = mensaje.notification?.title ??
+        mensaje.data['title']?.toString() ??
+        'Nueva notificación';
+    final detalle = mensaje.notification?.body ??
+        mensaje.data['body']?.toString();
+
+    if (!mounted) return;
+    setState(() {
+      _notificaciones.insert(
+        0,
+        _Notificacion(
+          titulo: titulo,
+          detalle: detalle,
+          antiguedad: 'ahora',
+          noLeida: true,
+        ),
+      );
+    });
+  }
 
   void _marcarTodasComoLeidas() {
     setState(() {
@@ -81,6 +167,29 @@ class _NotificacionesPageState extends State<NotificacionesPage> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: _configurarPush,
+                    icon: Icon(
+                      _pushActivadas
+                          ? Icons.notifications_active_outlined
+                          : Icons.notifications_none_outlined,
+                      size: 20,
+                    ),
+                    label: Text(
+                      _pushActivadas
+                          ? 'Notificaciones push activadas · ver token'
+                          : 'Activar notificaciones push',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: medilinkInk,
+                      minimumSize: const Size.fromHeight(44),
+                      side: const BorderSide(color: medilinkBone200),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: _marcarTodasComoLeidas,
                     icon: const Icon(Icons.check_circle_outline, size: 21),
