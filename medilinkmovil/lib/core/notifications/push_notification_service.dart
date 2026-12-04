@@ -40,17 +40,19 @@ class PushNotificationService {
   Future<NotificationSettings> get settings =>
       _messaging.getNotificationSettings();
 
-  Future<String?> requestPermissionAndGetToken() async {
+  Future<bool> enable() async {
     final settings = await _messaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
 
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
-      return null;
+    if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+        settings.authorizationStatus != AuthorizationStatus.provisional) {
+      return false;
     }
 
-    return _messaging.getToken();
+    await _messaging.register();
+    return true;
   }
 }

@@ -145,7 +145,11 @@ class _PacienteShellState extends State<PacienteShell> {
                     onMarcarTodos: () =>
                         setState(() => _leidos.addAll(avisos.map((e) => e.id))),
                   ),
-                  CuentaPage(sesion: widget.sesion, onAyuda: _ayuda),
+                  CuentaPage(
+                    sesion: widget.sesion,
+                    onAyuda: _ayuda,
+                    onAvisos: () => _irA(2),
+                  ),
                 ],
               ),
             ),

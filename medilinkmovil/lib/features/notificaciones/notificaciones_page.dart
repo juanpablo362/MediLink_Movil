@@ -30,8 +30,7 @@ class NotificacionesPage extends StatelessWidget {
           descripcion: 'Novedades sobre tus estudios.',
           etiqueta: 'AL TANTO DE TU SALUD',
         ),
-        if (!esDemo && DefaultFirebaseOptions.available)
-          const _AvisosPush(),
+        if (!esDemo && DefaultFirebaseOptions.available) const _AvisosPush(),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -138,7 +137,7 @@ class NotificacionesPage extends StatelessWidget {
         Text(
           esDemo
               ? 'Avisos simulados en este dispositivo. Este prototipo no envía notificaciones push.'
-              : 'Puedes consultar las novedades con Actualizar resultados. Los avisos push todavía no están disponibles.',
+              : 'Puedes consultar las novedades con Actualizar resultados.',
           style: TextStyle(
             color: medilinkTextoSecundario,
             fontSize: 14,
@@ -172,12 +171,13 @@ class _AvisosPushState extends State<_AvisosPush> {
   Future<void> _activar() async {
     setState(() => _solicitando = true);
     try {
-      final token = await _push.requestPermissionAndGetToken();
+      final activados = await _push.enable();
       if (!mounted) return;
-      final mensaje = token == null
-          ? 'No se activaron los avisos. Revisa los permisos de la app.'
-          : 'Avisos activados en este dispositivo.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+      final mensaje = activados
+          ? 'Avisos activados en este dispositivo.'
+          : 'No se activaron los avisos. Revisa los permisos de la app.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensaje)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -201,7 +201,9 @@ class _AvisosPushState extends State<_AvisosPush> {
         stream: _push.messages,
         initialData: _mensajeInicial,
         builder: (context, snapshot) => snapshot.hasData
-            ? const Text('Recibiste un aviso. Actualiza tus resultados para consultar novedades.')
+            ? const Text(
+                'Recibiste un aviso. Actualiza tus resultados para consultar novedades.',
+              )
             : const SizedBox.shrink(),
       ),
       const SizedBox(height: 12),

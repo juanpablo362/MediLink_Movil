@@ -4,9 +4,32 @@ import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 
 class CuentaPage extends StatelessWidget {
-  const CuentaPage({super.key, required this.sesion, required this.onAyuda});
+  const CuentaPage({
+    super.key,
+    required this.sesion,
+    required this.onAyuda,
+    required this.onAvisos,
+  });
   final SesionController sesion;
   final VoidCallback onAyuda;
+  final VoidCallback onAvisos;
+
+  void _informacion(BuildContext context, String titulo, String mensaje) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(titulo),
+        content: Text(mensaje),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _cerrar(BuildContext context) async {
     final confirmado = await showDialog<bool>(
       context: context,
@@ -137,6 +160,33 @@ class CuentaPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
+        ListTile(
+          leading: const Icon(Icons.notifications_outlined),
+          title: const Text('Notificaciones'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: onAvisos,
+        ),
+        ListTile(
+          leading: const Icon(Icons.local_shipping_outlined),
+          title: const Text('Preferencia de entrega'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _informacion(
+            context,
+            'Preferencia de entrega',
+            'Contacta a tu laboratorio para solicitar la entrega por enlace, correo o en sucursal.',
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('Privacidad'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _informacion(
+            context,
+            'Privacidad',
+            'Cierra sesión si compartes el dispositivo. Comparte los enlaces de resultados solo con personas autorizadas para consultarlos.',
+          ),
+        ),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: onAyuda,
           style: OutlinedButton.styleFrom(
