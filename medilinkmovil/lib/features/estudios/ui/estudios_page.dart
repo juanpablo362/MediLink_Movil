@@ -60,7 +60,9 @@ class _EstudiosPageState extends State<EstudiosPage> {
           controller: _busqueda,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            labelText: 'Buscar estudio, folio o médico',
+            labelText: widget.paciente.esDemo
+                ? 'Buscar estudio, folio o médico'
+                : 'Buscar estudio o folio',
             prefixIcon: const Icon(Icons.search),
             suffixIcon: _busqueda.text.isEmpty
                 ? null

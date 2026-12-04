@@ -63,6 +63,8 @@ class _EnlacePageState extends State<EnlacePage> {
             controller: _enlace,
             enabled: !_cargando,
             autocorrect: false,
+            autofillHints: null,
+            enableSuggestions: false,
             keyboardType: TextInputType.url,
             onSubmitted: (_) => _abrir(),
             decoration: InputDecoration(

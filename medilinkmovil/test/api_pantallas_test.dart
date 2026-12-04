@@ -83,10 +83,11 @@ void main() {
     await pulsar(tester, 'Ver resultado');
     await tester.ensureVisible(find.text('Ver imágenes del estudio'));
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Ver imágenes del estudio'));
-      await solicitud.future.timeout(const Duration(seconds: 5));
-    });
+    await tester.tap(find.text('Ver imágenes del estudio'));
+    await tester.pump();
+    await tester.runAsync(
+      () => solicitud.future.timeout(const Duration(seconds: 5)),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     expect(solicitado, isTrue);
     expect(find.text('Imágenes del estudio'), findsOneWidget);
