@@ -1,23 +1,17 @@
 /// Identidades ficticias. No representan pacientes ni cuentas reales.
-class PacienteDemo {
+library;
+
+import 'package:medilinkmovil/core/session/paciente.dart';
+
+class PacienteDemo extends Paciente {
   const PacienteDemo({
-    required this.id,
-    required this.nombre,
-    required this.apellidos,
-    required this.nacimiento,
-    required this.telefono,
-    required this.correo,
-  });
-
-  final String id;
-  final String nombre;
-  final String apellidos;
-  final String nacimiento;
-  final String telefono;
-  final String correo;
-
-  String get nombreCompleto => '$nombre $apellidos';
-  String get iniciales => '${nombre[0]}${apellidos[0]}';
+    required super.id,
+    required super.nombre,
+    required super.apellidos,
+    required super.nacimiento,
+    required super.telefono,
+    required super.correo,
+  }) : super(esDemo: true);
 
   static const andrea = PacienteDemo(
     id: 'andrea',

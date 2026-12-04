@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 
+import 'api_fixtures.dart';
+
 void main() {
   test('una sesión vacía no activa una identidad', () {
     final sesion = SesionController();
@@ -9,47 +11,24 @@ void main() {
     expect(sesion.activa, isFalse);
     expect(sesion.paciente, isNull);
   });
-  test(
-    'el acceso selecciona la identidad de demostración y salir la elimina',
-    () {
-      final sesion = SesionController();
-      addTearDown(sesion.dispose);
-      sesion.entrar(' Roberto ');
-      expect(sesion.paciente!.id, 'roberto');
-      sesion.cerrar();
-      expect(sesion.activa, isFalse);
-      expect(sesion.paciente, isNull);
-      expect(sesion.expiracion, isNull);
-    },
-  );
-  test('un enlace válido abre el paciente indicado y asigna su vigencia', () {
+  test('la demostración es explícita y salir elimina su identidad', () {
     final sesion = SesionController();
     addTearDown(sesion.dispose);
-    expect(
-      sesion.abrirEnlace('https://medilink.example/r/demo-roberto'),
-      EstadoEnlace.valido,
-    );
+    sesion.entrar(' Roberto ');
     expect(sesion.paciente!.id, 'roberto');
-    expect(sesion.expiracion!.isAfter(DateTime.now()), isTrue);
+    expect(sesion.esDemo, isTrue);
+    sesion.cerrar();
+    expect(sesion.activa, isFalse);
+    expect(sesion.paciente, isNull);
+    expect(sesion.expiracion, isNull);
   });
-  for (final entrada in [
-    'demo-vencido',
-    'desconocido',
-    'https://ejemplo.com/otro/demo-andrea',
-    'javascript:demo-andrea',
-    '',
-  ]) {
-    test('el enlace $entrada no crea una sesión', () {
-      final sesion = SesionController();
+  test(
+    'el acceso real no acepta los códigos ficticios como credenciales',
+    () async {
+      final sesion = SesionController(api: apiFixture());
       addTearDown(sesion.dispose);
-      expect(
-        sesion.abrirEnlace(entrada),
-        entrada == 'demo-vencido'
-            ? EstadoEnlace.vencido
-            : EstadoEnlace.invalido,
-      );
+      expect(await sesion.abrirEnlace('demo-andrea'), EstadoEnlace.invalido);
       expect(sesion.activa, isFalse);
-      expect(sesion.paciente, isNull);
-    });
-  }
+    },
+  );
 }

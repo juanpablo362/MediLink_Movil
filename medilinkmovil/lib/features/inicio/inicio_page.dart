@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/session/paciente_demo.dart';
+import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
@@ -14,7 +14,7 @@ class InicioPage extends StatelessWidget {
     required this.onDetalle,
     required this.onAyuda,
   });
-  final PacienteDemo paciente;
+  final Paciente paciente;
   final EstudiosRepositorio repositorio;
   final ValueChanged<EstadoEstudio?> onEstudios;
   final ValueChanged<Estudio> onDetalle;
@@ -39,6 +39,7 @@ class InicioPage extends StatelessWidget {
         ),
         _HeroResultados(
           cantidad: disponibles.length,
+          esDemo: paciente.esDemo,
           onConsultar: () => onEstudios(EstadoEstudio.lista),
         ),
         const SizedBox(height: 22),
@@ -195,14 +196,19 @@ class InicioPage extends StatelessWidget {
             ),
           ),
         ),
-        const NotaDemo(),
+        NotaDemo(visible: paciente.esDemo),
       ],
     );
   }
 }
 
 class _HeroResultados extends StatelessWidget {
-  const _HeroResultados({required this.cantidad, required this.onConsultar});
+  const _HeroResultados({
+    required this.cantidad,
+    required this.onConsultar,
+    required this.esDemo,
+  });
+  final bool esDemo;
   final int cantidad;
   final VoidCallback onConsultar;
   @override
@@ -252,7 +258,9 @@ class _HeroResultados extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               cantidad == 0
-                  ? 'Cuidamos cada\ndetalle.'
+                  ? esDemo
+                        ? 'Cuidamos cada\ndetalle.'
+                        : 'Tus resultados,\nen un solo lugar.'
                   : 'Tus resultados\nestán listos.',
               style: const TextStyle(
                 fontSize: 31,
@@ -267,7 +275,9 @@ class _HeroResultados extends StatelessWidget {
               padding: const EdgeInsets.only(right: 28),
               child: Text(
                 cantidad == 0
-                    ? 'Consulta aquí el estado de tus estudios.'
+                    ? esDemo
+                          ? 'Consulta aquí el estado de tus estudios.'
+                          : 'Aún no hay resultados liberados para este enlace.'
                     : 'Tienes $cantidad ${cantidad == 1 ? 'estudio disponible' : 'estudios disponibles'} para consultar.',
                 style: const TextStyle(
                   fontSize: 16,

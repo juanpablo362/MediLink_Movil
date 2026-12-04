@@ -200,29 +200,33 @@ class TarjetaEstudio extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          '${estudio.folio} · ${estudio.fecha}',
+          [
+            estudio.folio,
+            if (estudio.fecha.isNotEmpty) estudio.fecha,
+          ].join(' · '),
           style: const TextStyle(color: medilinkTextoSecundario, fontSize: 14),
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            const Icon(
-              Icons.person_outline,
-              size: 16,
-              color: medilinkTextoSecundario,
-            ),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Text(
-                estudio.medico,
-                style: const TextStyle(
-                  color: medilinkTextoSecundario,
-                  fontSize: 14,
+        if (estudio.medico.isNotEmpty)
+          Row(
+            children: [
+              const Icon(
+                Icons.person_outline,
+                size: 16,
+                color: medilinkTextoSecundario,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  estudio.medico,
+                  style: const TextStyle(
+                    color: medilinkTextoSecundario,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         const SizedBox(height: 20),
         if (!estudio.disponible) ...[
           Text(
@@ -255,20 +259,23 @@ class TarjetaEstudio extends StatelessWidget {
 }
 
 class NotaDemo extends StatelessWidget {
-  const NotaDemo({super.key});
+  const NotaDemo({super.key, this.visible = true});
+  final bool visible;
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: 26),
-    child: Text(
-      'MediLink · Prototipo con datos ficticios',
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: medilinkTextoSecundario,
-        fontSize: 12,
-        height: 1.6,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => visible
+      ? const Padding(
+          padding: EdgeInsets.only(top: 26),
+          child: Text(
+            'MediLink · Prototipo con datos ficticios',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: medilinkTextoSecundario,
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        )
+      : const SizedBox.shrink();
 }
 
 class EstadoVacio extends StatelessWidget {

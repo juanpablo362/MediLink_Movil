@@ -42,19 +42,27 @@ class _PacienteShellState extends State<PacienteShell> {
         builder: (_) => EstudioDetallePage(
           estudio: estudio,
           paciente: widget.sesion.paciente!,
+          sesion: widget.sesion,
         ),
       ),
     );
   }
 
-  void _ayuda() =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const AyudaPage()));
+  void _ayuda() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => AyudaPage(
+        contacto: widget.sesion.contacto,
+        esDemo: widget.sesion.esDemo,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final paciente = widget.sesion.paciente!;
-    final avisos = widget.repositorio.listar(pacienteId: paciente.id);
+    final avisos = paciente.esDemo
+        ? widget.repositorio.listar(pacienteId: paciente.id)
+        : <Estudio>[];
     final sinLeer = avisos.where((e) => !_leidos.contains(e.id)).length;
     return Scaffold(
       body: SafeArea(
@@ -122,6 +130,37 @@ class _PacienteShellState extends State<PacienteShell> {
                 ),
               ),
             ),
+            if (!paciente.esDemo)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: widget.sesion.actualizando
+                            ? null
+                            : widget.sesion.recargar,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          widget.sesion.actualizando
+                              ? 'Actualizando…'
+                              : 'Actualizar resultados',
+                        ),
+                      ),
+                    ),
+                    if (widget.sesion.errorActualizacion != null)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          widget.sesion.errorActualizacion!,
+                          style: const TextStyle(color: medilinkCoralDark),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             Expanded(
               child: IndexedStack(
                 index: _indice,
@@ -141,6 +180,7 @@ class _PacienteShellState extends State<PacienteShell> {
                     onDetalle: _detalle,
                   ),
                   NotificacionesPage(
+                    esDemo: paciente.esDemo,
                     estudios: avisos,
                     leidos: _leidos,
                     onAbrir: (e) {

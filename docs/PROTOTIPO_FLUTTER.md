@@ -1,5 +1,7 @@
 # Prototipo móvil del paciente
 
+> Documento histórico del recorrido de demostración. Desde el 03/12/2026, el acceso por enlace, cuenta, estudios, detalle y archivos originales están conectados con la API. La configuración y el alcance vigente están en [INTEGRACION_API.md](INTEGRACION_API.md). Los códigos `demo-*` que se describen aquí ya no se aceptan en **Abrir con enlace**.
+
 Fecha: 30 de noviembre de 2026. Rama: `feat/prototipo`.
 
 Este trabajo atiende la solicitud explícita de implementar el prototipo del paciente en Flutter y publicarlo en `juanpablo362/MediLink_Movil`, en la rama `feat/prototipo`. Se amplía la base móvil existente, como un prototipo independiente del incremento web INC-01 documentado anteriormente.

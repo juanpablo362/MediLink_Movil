@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:medilinkmovil/core/session/paciente_demo.dart';
+import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 
 /// Genera un documento de muestra en memoria; nunca incluye valores clínicos.
 class InformeDemo {
   const InformeDemo();
 
-  Future<Uint8List> generar(Estudio estudio, PacienteDemo paciente) async {
+  Future<Uint8List> generar(Estudio estudio, Paciente paciente) async {
     if (!estudio.disponible ||
         estudio.esImagen ||
         estudio.pacienteId != paciente.id) {

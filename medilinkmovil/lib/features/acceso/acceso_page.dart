@@ -74,8 +74,40 @@ class _AccesoPageState extends State<AccesoPage> {
             ),
           ),
           const SizedBox(height: 28),
+          if (widget.sesion.error != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.sesion.error!,
+                style: const TextStyle(color: medilinkCoralDark, fontSize: 16),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => EnlacePage(sesion: widget.sesion),
+              ),
+            ),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            icon: const Icon(Icons.link),
+            label: const Text('Abrir con enlace'),
+          ),
+          const SizedBox(height: 10),
           const Text(
-            'Te damos la bienvenida',
+            'Consulta los resultados que compartió tu laboratorio.',
+            style: TextStyle(
+              color: medilinkTextoSecundario,
+              fontSize: 16,
+              height: 1.5,
+            ),
+          ),
+          const Divider(height: 40),
+          const Text(
+            'Explora la demostración',
             style: TextStyle(
               color: medilinkInk,
               fontSize: 24,
@@ -147,15 +179,6 @@ class _AccesoPageState extends State<AccesoPage> {
             ),
           ),
           const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => EnlacePage(sesion: widget.sesion),
-              ),
-            ),
-            icon: const Icon(Icons.link, size: 20),
-            label: const Text('Abrir con enlace'),
-          ),
           const Divider(height: 28),
           OutlinedButton(
             onPressed: () => widget.sesion.entrar('andrea'),

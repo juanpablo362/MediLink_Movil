@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/app.dart';
+import 'package:http/http.dart' as http;
+import 'package:medilinkmovil/core/session/sesion_controller.dart';
+
+import 'api_fixtures.dart';
 
 Future<void> abrirDemo(WidgetTester tester) async {
   await tester.pumpWidget(const MedilinkApp());
@@ -71,17 +75,27 @@ void main() {
   testWidgets('el enlace vencido no expone el historial y se puede corregir', (
     tester,
   ) async {
-    await tester.pumpWidget(const MedilinkApp());
+    final sesion = SesionController(
+      api: apiFixture(
+        responder: (req) async => req.url.path.endsWith('/contacto')
+            ? contactoFixture()
+            : req.url.path.endsWith(tokenA)
+            ? http.Response('', 410)
+            : jsonFixture(resultadosFixture(nombre: 'Roberto')),
+      ),
+    );
+    addTearDown(sesion.dispose);
+    await tester.pumpWidget(MedilinkApp(sesion: sesion));
     await tester.ensureVisible(find.text('Abrir con enlace'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Abrir con enlace'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('enlace')), 'demo-vencido');
+    await tester.enterText(find.byKey(const Key('enlace')), tokenA);
     await tester.tap(find.text('Consultar resultados'));
     await tester.pumpAndSettle();
     expect(find.text('Este enlace ya venció'), findsOneWidget);
     expect(find.text('Tus estudios'), findsNothing);
-    await tester.enterText(find.byKey(const Key('enlace')), 'demo-roberto');
+    await tester.enterText(find.byKey(const Key('enlace')), tokenB);
     await tester.tap(find.text('Consultar resultados'));
     await tester.pumpAndSettle();
     expect(find.text('Hola, Roberto.'), findsOneWidget);

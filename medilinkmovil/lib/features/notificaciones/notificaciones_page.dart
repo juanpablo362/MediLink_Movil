@@ -10,11 +10,13 @@ class NotificacionesPage extends StatelessWidget {
     required this.leidos,
     required this.onAbrir,
     required this.onMarcarTodos,
+    this.esDemo = true,
   });
   final List<Estudio> estudios;
   final Set<String> leidos;
   final ValueChanged<Estudio> onAbrir;
   final VoidCallback onMarcarTodos;
+  final bool esDemo;
   @override
   Widget build(BuildContext context) {
     final pendientes = estudios.where((e) => !leidos.contains(e.id)).length;
@@ -128,15 +130,17 @@ class NotificacionesPage extends StatelessWidget {
             descripcion: 'Aquí encontrarás los avisos sobre tus estudios.',
           ),
         const SizedBox(height: 12),
-        const Text(
-          'Avisos simulados en este dispositivo. Este prototipo no envía notificaciones push.',
+        Text(
+          esDemo
+              ? 'Avisos simulados en este dispositivo. Este prototipo no envía notificaciones push.'
+              : 'Puedes consultar las novedades con Actualizar resultados. Los avisos push todavía no están disponibles.',
           style: TextStyle(
             color: medilinkTextoSecundario,
             fontSize: 14,
             height: 1.6,
           ),
         ),
-        const NotaDemo(),
+        NotaDemo(visible: esDemo),
       ],
     );
   }

@@ -1,5 +1,7 @@
 # IMPLEMENTATION_PLAN.md — MediLink
 
+> Integración móvil del 03/12/2026: conectar las pantallas solicitadas a resultados por enlace, descargar PDF/DICOM originales, manejar vigencia y errores, y verificar contrato, navegación y píxeles DICOM. Guía de ejecución en [INTEGRACION_API.md](INTEGRACION_API.md).
+
 > Plan adicional autorizado el 30/11/2026: completar acceso, inicio, historial, detalle, PDF de muestra, avisos, cuenta y ayuda en Flutter; verificar formato, análisis, pruebas y compilación; publicar la rama `feat/prototipo`. Alcance y guion en [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). El plan INC-01 que sigue conserva su alcance web.
 
 **Incremento:** INC-01 — Órdenes, sincronización offline y PDF privados  

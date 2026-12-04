@@ -67,14 +67,23 @@ class CuentaPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Paciente de demostración',
+              Text(
+                p.esDemo
+                    ? 'Paciente de demostración'
+                    : 'Acceso mediante enlace del laboratorio',
                 style: TextStyle(color: medilinkTextoSecundario, fontSize: 14),
               ),
               const Divider(height: 36),
-              _dato('Fecha de nacimiento', p.nacimiento),
-              _dato('Teléfono', p.telefono),
-              _dato('Correo', p.correo),
+              if (p.nacimiento.isNotEmpty)
+                _dato('Fecha de nacimiento', p.nacimiento),
+              if (p.telefono.isNotEmpty) _dato('Teléfono', p.telefono),
+              if (p.correo.isNotEmpty) _dato('Correo', p.correo),
+              if (!p.esDemo)
+                Text(
+                  sesion.contacto?.nombre ??
+                      'Resultados compartidos por tu laboratorio',
+                  style: const TextStyle(fontSize: 16),
+                ),
               const SizedBox(height: 4),
               const Text(
                 'Para corregir algún dato, comunícate con tu laboratorio.',
@@ -110,7 +119,7 @@ class CuentaPage extends StatelessWidget {
                     Text(
                       sesion.expiracion == null
                           ? 'Esta sesión de prueba vive en memoria y termina al cerrar la aplicación o salir.'
-                          : 'Enlace de muestra vigente hasta ${_fecha(sesion.expiracion!)}. Compártelo solo con personas de confianza.',
+                          : 'Enlace vigente hasta ${_fecha(sesion.expiracion!)}. Compártelo solo con personas de confianza.',
                       style: const TextStyle(
                         color: medilinkTextoSecundario,
                         fontSize: 14,
@@ -142,7 +151,7 @@ class CuentaPage extends StatelessWidget {
           icon: const Icon(Icons.logout),
           label: const Text('Cerrar sesión'),
         ),
-        const NotaDemo(),
+        NotaDemo(visible: p.esDemo),
       ],
     );
   }

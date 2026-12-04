@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:medilinkmovil/core/api/resultados_api.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
@@ -13,18 +14,35 @@ class EnlacePage extends StatefulWidget {
 class _EnlacePageState extends State<EnlacePage> {
   final _enlace = TextEditingController();
   EstadoEnlace? _estado;
+  ContactoLaboratorio? _contacto;
+  bool _cargando = false;
   @override
   void dispose() {
+    if (_cargando && !widget.sesion.activa) widget.sesion.cancelarConsulta();
     _enlace.dispose();
     super.dispose();
   }
 
-  void _abrir() {
-    final estado = widget.sesion.abrirEnlace(_enlace.text);
-    if (estado == EstadoEnlace.valido) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      setState(() => _estado = estado);
+  Future<void> _abrir() async {
+    if (_cargando) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _cargando = true;
+      _estado = null;
+    });
+    final estado = await widget.sesion.abrirEnlace(_enlace.text);
+    if (!mounted) return;
+    setState(() {
+      _cargando = false;
+      _estado = estado;
+    });
+    if (estado != EstadoEnlace.valido && estado != EstadoEnlace.cancelado) {
+      try {
+        final c = await widget.sesion.api.contacto();
+        if (mounted) setState(() => _contacto = c);
+      } catch (_) {
+        /* El fallo del contacto no sustituye el error del enlace. */
+      }
     }
   }
 
@@ -43,26 +61,36 @@ class _EnlacePageState extends State<EnlacePage> {
           TextField(
             key: const Key('enlace'),
             controller: _enlace,
+            enabled: !_cargando,
             autocorrect: false,
             keyboardType: TextInputType.url,
             onSubmitted: (_) => _abrir(),
             decoration: InputDecoration(
-              labelText: 'Enlace o código de demostración',
-              hintText: 'demo-andrea',
+              labelText: 'Enlace o código de acceso',
+              hintText: 'https://…/r/…',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _abrir,
+          FilledButton.icon(
+            onPressed: _cargando ? null : _abrir,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
             ),
-            child: const Text('Consultar resultados'),
+            icon: _cargando
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.folder_open_outlined),
+            label: Text(
+              _cargando ? 'Consultando resultados…' : 'Consultar resultados',
+            ),
           ),
-          if (_estado != null) ...[
+          if (_estado != null && _estado != EstadoEnlace.cancelado) ...[
             const SizedBox(height: 24),
             Semantics(
               liveRegion: true,
@@ -74,7 +102,9 @@ class _EnlacePageState extends State<EnlacePage> {
                     Text(
                       _estado == EstadoEnlace.vencido
                           ? 'Este enlace ya venció'
-                          : 'No encontramos este enlace',
+                          : _estado == EstadoEnlace.invalido
+                          ? 'No encontramos este enlace'
+                          : 'No pudimos consultar tus resultados',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -82,15 +112,21 @@ class _EnlacePageState extends State<EnlacePage> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Revisa el código o solicita un nuevo enlace a tu laboratorio.',
-                      style: TextStyle(fontSize: 16, height: 1.5),
+                    Text(
+                      widget.sesion.error ?? 'Vuelve a intentar.',
+                      style: const TextStyle(fontSize: 16, height: 1.5),
                     ),
-                    const SizedBox(height: 12),
-                    const SelectableText(
-                      'Laboratorio Clínico Aurora\n55 0000 1200\ncontacto@example.com',
-                      style: TextStyle(fontSize: 14, height: 1.8),
-                    ),
+                    if (_contacto != null) ...[
+                      const SizedBox(height: 16),
+                      SelectableText(
+                        [
+                          _contacto!.nombre,
+                          _contacto!.telefono,
+                          _contacto!.correo,
+                        ].where((s) => s.isNotEmpty).join('\n'),
+                        style: const TextStyle(fontSize: 14, height: 1.8),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -98,15 +134,13 @@ class _EnlacePageState extends State<EnlacePage> {
           ],
           const SizedBox(height: 28),
           const Text(
-            'Códigos para explorar',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            'Tu enlace es personal. Compártelo solo con personas de confianza.',
+            style: TextStyle(
+              color: medilinkTextoSecundario,
+              fontSize: 14,
+              height: 1.6,
+            ),
           ),
-          const SizedBox(height: 10),
-          const SelectableText(
-            'demo-andrea\ndemo-roberto\ndemo-vencido',
-            style: TextStyle(color: medilinkTextoSecundario, height: 1.8),
-          ),
-          const NotaDemo(),
         ],
       ),
     ),

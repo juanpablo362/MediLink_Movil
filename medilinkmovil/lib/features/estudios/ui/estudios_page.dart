@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/session/paciente_demo.dart';
+import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
@@ -14,7 +14,7 @@ class EstudiosPage extends StatefulWidget {
     this.filtroInicial,
   });
   final EstudiosRepositorio repositorio;
-  final PacienteDemo paciente;
+  final Paciente paciente;
   final ValueChanged<Estudio> onDetalle;
   final EstadoEstudio? filtroInicial;
   @override
@@ -114,7 +114,12 @@ class _EstudiosPageState extends State<EstudiosPage> {
             descripcion: 'Prueba con otro nombre o cambia el filtro.',
             onLimpiar: _limpiar,
           ),
-        const NotaDemo(),
+        if (!widget.paciente.esDemo)
+          const Text(
+            'Aquí se muestran los resultados liberados por el laboratorio.',
+            style: TextStyle(color: medilinkTextoSecundario, fontSize: 14),
+          ),
+        NotaDemo(visible: widget.paciente.esDemo),
       ],
     );
   }

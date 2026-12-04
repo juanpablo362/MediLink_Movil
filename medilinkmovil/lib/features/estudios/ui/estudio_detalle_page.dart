@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/session/paciente_demo.dart';
+import 'package:medilinkmovil/core/session/paciente.dart';
+import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/ui/informe_page.dart';
 import 'package:medilinkmovil/features/estudios/ui/imagen_demo_page.dart';
+import 'package:medilinkmovil/features/estudios/ui/imagen_resultado_page.dart';
 import 'package:medilinkmovil/features/inicio/inicio_page.dart';
 
 class EstudioDetallePage extends StatelessWidget {
@@ -12,9 +14,11 @@ class EstudioDetallePage extends StatelessWidget {
     super.key,
     required this.estudio,
     required this.paciente,
+    this.sesion,
   });
   final Estudio estudio;
-  final PacienteDemo paciente;
+  final Paciente paciente;
+  final SesionController? sesion;
   @override
   Widget build(BuildContext context) {
     if (estudio.pacienteId != paciente.id) {
@@ -57,66 +61,85 @@ class EstudioDetallePage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _dato('Paciente', paciente.nombreCompleto),
-                  _dato('Fecha de registro', estudio.fecha),
-                  _dato('Médico solicitante', estudio.medico),
-                  _dato('Laboratorio', estudio.lugar),
+                  if (estudio.fecha.isNotEmpty)
+                    _dato('Fecha de registro', estudio.fecha),
+                  if (estudio.entrega.isNotEmpty)
+                    _dato(
+                      estudio.origenApi
+                          ? 'Fecha de entrega'
+                          : 'Entrega estimada',
+                      estudio.entrega,
+                    ),
+                  if (estudio.medico.isNotEmpty)
+                    _dato('Médico solicitante', estudio.medico),
+                  if ((sesion?.contacto?.nombre ?? estudio.lugar).isNotEmpty)
+                    _dato(
+                      'Laboratorio',
+                      sesion?.contacto?.nombre ?? estudio.lugar,
+                    ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            if (estudio.disponible) ...[
-              Superficie(
-                color: const Color(0xFFEDF4EF),
-                child: Row(
-                  children: [
-                    IconoPaciente(
-                      estudio.esImagen
-                          ? Icons.layers_outlined
-                          : Icons.picture_as_pdf_outlined,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            estudio.esImagen
-                                ? 'Imagen de muestra'
-                                : 'Informe de laboratorio',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            estudio.esImagen
-                                ? 'Simulación del visor de imágenes'
-                                : 'PDF de demostración',
-                            style: const TextStyle(
-                              color: medilinkTextoSecundario,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
+            const SizedBox(height: 22),
+            if (estudio.disponible && estudio.origenApi) ...[
+              const Text(
+                'Archivos del estudio',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              for (final a in estudio.adjuntos)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    a.tipo == 'pdf'
+                        ? Icons.picture_as_pdf_outlined
+                        : Icons.layers_outlined,
+                  ),
+                  title: Text(a.nombreSeguro),
+                  subtitle: Text(
+                    '${a.tipo.toUpperCase()} · ${(a.tamano / 1024).ceil()} KB',
+                  ),
+                ),
+              if (estudio.pdfs.isNotEmpty)
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => InformePage(
+                        estudio: estudio,
+                        paciente: paciente,
+                        sesion: sesion,
                       ),
                     ),
-                  ],
+                  ),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('Consultar PDF'),
                 ),
-              ),
-              const SizedBox(height: 20),
+              if (estudio.imagenes.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ImagenResultadoPage(
+                        estudio: estudio,
+                        sesion: sesion!,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.layers_outlined),
+                  label: const Text('Ver imágenes del estudio'),
+                ),
+              ],
+              if (estudio.adjuntos.isEmpty)
+                const Text(
+                  'No hay archivos disponibles para este estudio. Actualiza tus resultados o contacta al laboratorio.',
+                ),
+            ] else if (estudio.disponible) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => estudio.esImagen
                         ? ImagenDemoPage(estudio: estudio)
                         : InformePage(estudio: estudio, paciente: paciente),
-                  ),
-                ),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 icon: Icon(
@@ -131,15 +154,9 @@ class EstudioDetallePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                estudio.esImagen
-                    ? 'El visor contiene una ilustración generada. No lee archivos DICOM ni representa imágenes clínicas.'
-                    : 'El informe contiene datos ficticios. Puedes exportarlo desde la pantalla de consulta.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.6,
-                  color: medilinkTextoSecundario,
-                ),
+              const Text(
+                'Contenido de demostración con datos ficticios.',
+                style: TextStyle(color: medilinkTextoSecundario),
               ),
             ] else ...[
               Superficie(
@@ -152,33 +169,21 @@ class EstudioDetallePage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,
-                        color: medilinkInk,
                       ),
                     ),
                     const SizedBox(height: 24),
                     const ProgresoEstudio(),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Entrega estimada: ${estudio.entrega}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    const SizedBox(height: 22),
+                    Text('Entrega estimada: ${estudio.entrega}'),
                     const SizedBox(height: 12),
                     const Text(
                       'Podrás consultar el informe cuando el laboratorio libere los resultados.',
-                      style: TextStyle(
-                        color: medilinkTextoSecundario,
-                        fontSize: 16,
-                        height: 1.6,
-                      ),
                     ),
                   ],
                 ),
               ),
             ],
-            const NotaDemo(),
+            NotaDemo(visible: paciente.esDemo),
           ],
         ),
       ),
@@ -197,11 +202,7 @@ class EstudioDetallePage extends StatelessWidget {
         const SizedBox(height: 5),
         Text(
           valor,
-          style: const TextStyle(
-            color: medilinkInk,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
-          ),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
       ],
     ),

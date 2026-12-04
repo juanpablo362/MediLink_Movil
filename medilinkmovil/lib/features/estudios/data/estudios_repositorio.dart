@@ -2,7 +2,10 @@ import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 
 /// Catálogo en memoria. No realiza solicitudes de red ni almacena expedientes.
 class EstudiosRepositorio {
-  const EstudiosRepositorio();
+  const EstudiosRepositorio() : _datos = _estudios;
+  EstudiosRepositorio.remoto(List<Estudio> datos)
+    : _datos = List.unmodifiable(datos);
+  final List<Estudio> _datos;
 
   static const _estudios = [
     Estudio(
@@ -93,7 +96,7 @@ class EstudiosRepositorio {
   }) {
     final texto = normalizarBusqueda(consulta.trim());
     return List.unmodifiable(
-      _estudios.where(
+      _datos.where(
         (e) =>
             e.pacienteId == pacienteId &&
             (estado == null || e.estado == estado) &&

@@ -1,5 +1,7 @@
 # PROJECT_CONTEXT.md — MediLink
 
+> Integración móvil del 03/12/2026: las pantallas del paciente consumen la API de resultados por enlace. Véase [INTEGRACION_API.md](INTEGRACION_API.md) para el alcance vigente. Las especificaciones web históricas que siguen no cambian los contratos de la API utilizada.
+
 > Actualización de alcance (30/11/2026): la solicitud explícita del usuario autoriza un prototipo independiente del paciente en Flutter, en `feat/prototipo`. Su alcance y límites se documentan en [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Las exclusiones de Flutter que siguen corresponden al incremento web INC-01, no a este prototipo de demostración.
 
 **Proyecto:** MediLink  
