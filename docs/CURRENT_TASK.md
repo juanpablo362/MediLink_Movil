@@ -1,5 +1,9 @@
 # CURRENT_TASK.md — MediLink
 
+> Trabajo móvil del 03/12/2026: conectar enlace, cuenta, estudios, detalle y archivos originales con la API existente. Configuración, contrato y límites en [INTEGRACION_API.md](INTEGRACION_API.md). El acceso real es por enlace del laboratorio; la demostración permanece como recorrido explícito.
+
+> Trabajo móvil autorizado el 30/11/2026: implementar y publicar el prototipo Flutter del paciente en la rama `feat/prototipo`. Véase [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Este trabajo utiliza datos ficticios y no modifica los contratos ni los criterios del incremento web INC-01 descrito a continuación.
+
 **Incremento:** INC-01 — Registro de órdenes con operación offline y gestión segura de resultados PDF  
 **Estado:** Especificación propuesta; pendiente de validación del equipo  
 **Versión:** 1.0  

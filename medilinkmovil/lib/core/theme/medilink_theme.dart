@@ -11,6 +11,9 @@ const Color medilinkBone600 = Color(0xFF5E584E);
 const Color medilinkBone700 = Color(0xFF47423A);
 const Color medilinkOk50 = Color(0xFFECF8F1);
 const Color medilinkOk700 = Color(0xFF17633E);
+const Color medilinkFondo = Color(0xFFF6F8F6);
+const Color medilinkBorde = Color(0xFFDFE7E1);
+const Color medilinkTextoSecundario = Color(0xFF5D7068);
 
 ThemeData medilinkTheme() {
   final base = ColorScheme.fromSeed(
@@ -22,12 +25,12 @@ ThemeData medilinkTheme() {
     onPrimary: Colors.white,
     secondary: medilinkCoral,
     onSecondary: Colors.white,
-    surface: medilinkCrema,
+    surface: Colors.white,
   );
 
   return ThemeData(
     colorScheme: scheme,
-    scaffoldBackgroundColor: medilinkCrema,
+    scaffoldBackgroundColor: medilinkFondo,
     useMaterial3: true,
   );
 }

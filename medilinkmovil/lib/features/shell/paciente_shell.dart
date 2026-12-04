@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
+import 'package:medilinkmovil/core/theme/medilink_logo.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/features/cuenta/cuenta_page.dart';
+import 'package:medilinkmovil/features/ayuda/ayuda_page.dart';
+import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
 import 'package:medilinkmovil/features/estudios/ui/estudios_page.dart';
+import 'package:medilinkmovil/features/estudios/ui/estudio_detalle_page.dart';
+import 'package:medilinkmovil/features/inicio/inicio_page.dart';
 import 'package:medilinkmovil/features/notificaciones/notificaciones_page.dart';
 
 class PacienteShell extends StatefulWidget {
@@ -12,133 +17,217 @@ class PacienteShell extends StatefulWidget {
     required this.sesion,
     this.repositorio = const EstudiosRepositorio(),
   });
-
   final SesionController sesion;
   final EstudiosRepositorio repositorio;
-
   @override
   State<PacienteShell> createState() => _PacienteShellState();
 }
 
 class _PacienteShellState extends State<PacienteShell> {
   int _indice = 0;
+  int _revisionFiltro = 0;
+  EstadoEstudio? _filtro;
+  final Set<String> _leidos = {};
 
   void _irA(int indice) => setState(() => _indice = indice);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _indice,
-        children: [
-          EstudiosPage(
-            repositorio: widget.repositorio,
-            nombre: widget.sesion.usuario ?? '',
-            onNotificaciones: () => _irA(1),
-            onCuenta: () => _irA(2),
-          ),
-          const NotificacionesPage(),
-          const CuentaPage(),
-        ],
-      ),
-      bottomNavigationBar: _BarraPaciente(indice: _indice, onChanged: _irA),
-    );
-  }
-}
-
-class _BarraPaciente extends StatelessWidget {
-  const _BarraPaciente({required this.indice, required this.onChanged});
-
-  final int indice;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: medilinkBone200)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                _ItemBarra(
-                  icono: Icons.assignment_outlined,
-                  iconoActivo: Icons.assignment,
-                  texto: 'Estudios',
-                  activo: indice == 0,
-                  onTap: () => onChanged(0),
-                ),
-                _ItemBarra(
-                  icono: Icons.notifications_outlined,
-                  iconoActivo: Icons.notifications,
-                  texto: 'Notificaciones',
-                  activo: indice == 1,
-                  onTap: () => onChanged(1),
-                ),
-                _ItemBarra(
-                  icono: Icons.person_outline,
-                  iconoActivo: Icons.person,
-                  texto: 'Cuenta',
-                  activo: indice == 2,
-                  onTap: () => onChanged(2),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ItemBarra extends StatelessWidget {
-  const _ItemBarra({
-    required this.icono,
-    required this.iconoActivo,
-    required this.texto,
-    required this.activo,
-    required this.onTap,
+  void _verEstudios(EstadoEstudio? estado) => setState(() {
+    _filtro = estado;
+    _revisionFiltro++;
+    _indice = 1;
   });
+  void _detalle(Estudio estudio) {
+    if (estudio.pacienteId != widget.sesion.paciente?.id) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EstudioDetallePage(
+          estudio: estudio,
+          paciente: widget.sesion.paciente!,
+          sesion: widget.sesion,
+        ),
+      ),
+    );
+  }
 
-  final IconData icono;
-  final IconData iconoActivo;
-  final String texto;
-  final bool activo;
-  final VoidCallback onTap;
+  void _ayuda() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => AyudaPage(
+        contacto: widget.sesion.contacto,
+        esDemo: widget.sesion.esDemo,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final color = activo ? medilinkInk : medilinkBone500;
-
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
+    final paciente = widget.sesion.paciente!;
+    final avisos = paciente.esDemo
+        ? widget.repositorio.listar(pacienteId: paciente.id)
+        : <Estudio>[];
+    final sinLeer = avisos.where((e) => !_leidos.contains(e.id)).length;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(activo ? iconoActivo : icono, color: color),
-            const SizedBox(height: 2),
-            Text(
-              texto,
-              style: TextStyle(
-                color: color,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+            Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(bottom: BorderSide(color: medilinkBorde)),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 724),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 10, 14, 10),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: MedilinkLogo(compacto: true),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Ver notificaciones',
+                          onPressed: () => _irA(2),
+                          icon: Badge(
+                            isLabelVisible: sinLeer > 0,
+                            label: Text('$sinLeer'),
+                            backgroundColor: medilinkCoralDark,
+                            child: const Icon(
+                              Icons.notifications_outlined,
+                              color: medilinkInk,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: 'Ver mi cuenta',
+                          child: Semantics(
+                            button: true,
+                            label: 'Ver mi cuenta',
+                            child: InkWell(
+                              onTap: () => _irA(3),
+                              customBorder: const CircleBorder(),
+                              child: CircleAvatar(
+                                radius: 23,
+                                backgroundColor: const Color(0xFFE6EEE7),
+                                foregroundColor: medilinkInk,
+                                child: Text(
+                                  paciente.iniciales,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 4),
-            Container(
-              width: 22,
-              height: 3,
-              decoration: BoxDecoration(
-                color: activo ? medilinkCoral : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
+            if (!paciente.esDemo)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: widget.sesion.actualizando
+                            ? null
+                            : widget.sesion.recargar,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          widget.sesion.actualizando
+                              ? 'Actualizando…'
+                              : 'Actualizar resultados',
+                        ),
+                      ),
+                    ),
+                    if (widget.sesion.errorActualizacion != null)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          widget.sesion.errorActualizacion!,
+                          style: const TextStyle(color: medilinkCoralDark),
+                        ),
+                      ),
+                  ],
+                ),
               ),
+            Expanded(
+              child: IndexedStack(
+                index: _indice,
+                children: [
+                  InicioPage(
+                    paciente: paciente,
+                    repositorio: widget.repositorio,
+                    onEstudios: _verEstudios,
+                    onDetalle: _detalle,
+                    onAyuda: _ayuda,
+                  ),
+                  EstudiosPage(
+                    key: ValueKey('estudios-$_revisionFiltro'),
+                    repositorio: widget.repositorio,
+                    paciente: paciente,
+                    filtroInicial: _filtro,
+                    onDetalle: _detalle,
+                  ),
+                  NotificacionesPage(
+                    esDemo: paciente.esDemo,
+                    estudios: avisos,
+                    leidos: _leidos,
+                    onAbrir: (e) {
+                      setState(() => _leidos.add(e.id));
+                      _detalle(e);
+                    },
+                    onMarcarTodos: () =>
+                        setState(() => _leidos.addAll(avisos.map((e) => e.id))),
+                  ),
+                  CuentaPage(sesion: widget.sesion, onAyuda: _ayuda),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: medilinkBorde)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _indice,
+          onDestinationSelected: _irA,
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFE4EEE6),
+          elevation: 0,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Inicio',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.folder_open_outlined),
+              selectedIcon: Icon(Icons.folder),
+              label: 'Estudios',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.notifications_none),
+              selectedIcon: Icon(Icons.notifications),
+              label: 'Avisos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Cuenta',
             ),
           ],
         ),
