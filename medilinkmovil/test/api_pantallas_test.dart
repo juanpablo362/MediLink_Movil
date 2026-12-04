@@ -89,6 +89,7 @@ void main() {
       () => solicitud.future.timeout(const Duration(seconds: 5)),
     );
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(solicitado, isTrue);
     expect(find.text('Imágenes del estudio'), findsOneWidget);
     expect(
