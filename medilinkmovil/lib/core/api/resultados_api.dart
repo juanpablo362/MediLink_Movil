@@ -78,12 +78,14 @@ class ResultadosApi {
   Future<http.Response> _json(
     List<String> ruta, {
     String? bearer,
+    Map<String, String>? query,
     Map<String, String>? body,
     bool post = false,
     int esperado = 200,
   }) async {
     try {
-      final request = http.Request(post ? 'POST' : 'GET', _url(ruta))
+      final url = _url(ruta).replace(queryParameters: query);
+      final request = http.Request(post ? 'POST' : 'GET', url)
         ..followRedirects = false;
       if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
       if (body != null) {
@@ -173,10 +175,13 @@ class ResultadosApi {
     DateTime? sesionExpira,
   }) async {
     try {
-      final response = await _json([
-        'resultados',
-        sesionExpira == null ? token : 'cuenta',
-      ], bearer: sesionExpira == null ? null : token);
+      final response = await _json(
+        ['resultados', sesionExpira == null ? token : 'cuenta'],
+        bearer: sesionExpira == null ? null : token,
+        query: sesionExpira == null
+            ? null
+            : const {'incluirPendientes': 'true'},
+      );
       final data =
           jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
       final expira = sesionExpira ?? DateTime.parse(data['expira'] as String);
@@ -185,9 +190,11 @@ class ResultadosApi {
       final estudios = <Estudio>[];
       for (final orden in data['ordenes'] as List) {
         final fecha = DateTime.parse(orden['fechaEntrega'] as String).toLocal();
+        final estadoOrden = orden['estado'];
+        final disponible = estadoOrden == null || estadoOrden == 'cerrada';
         for (final e in orden['estudios'] as List) {
           final archivos = <Adjunto>[];
-          for (final a in e['adjuntos'] as List) {
+          for (final a in disponible ? e['adjuntos'] as List : const []) {
             final tipo = a['tipo'] as String;
             if (!['pdf', 'dicom'].contains(tipo)) continue;
             archivos.add(
@@ -211,7 +218,9 @@ class ResultadosApi {
               medico: '',
               entrega:
                   '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}',
-              estado: EstadoEstudio.lista,
+              estado: disponible
+                  ? EstadoEstudio.lista
+                  : EstadoEstudio.enProceso,
               esImagen: e['dicom'] as bool,
               origenApi: true,
               adjuntos: List.unmodifiable(archivos),

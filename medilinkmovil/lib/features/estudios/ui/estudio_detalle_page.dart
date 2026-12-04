@@ -65,7 +65,7 @@ class EstudioDetallePage extends StatelessWidget {
                     _dato('Fecha de registro', estudio.fecha),
                   if (estudio.entrega.isNotEmpty)
                     _dato(
-                      estudio.origenApi
+                      estudio.origenApi && estudio.disponible
                           ? 'Fecha de entrega'
                           : 'Entrega estimada',
                       estudio.entrega,

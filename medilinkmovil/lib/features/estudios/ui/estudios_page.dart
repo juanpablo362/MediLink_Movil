@@ -118,7 +118,7 @@ class _EstudiosPageState extends State<EstudiosPage> {
           ),
         if (!widget.paciente.esDemo)
           const Text(
-            'Aquí se muestran los resultados liberados por el laboratorio.',
+            'Puedes consultar el estado de tus estudios y abrir los resultados que el laboratorio ya liberó.',
             style: TextStyle(color: medilinkTextoSecundario, fontSize: 14),
           ),
         NotaDemo(visible: widget.paciente.esDemo),
