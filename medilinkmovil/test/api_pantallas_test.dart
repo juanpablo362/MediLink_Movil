@@ -36,8 +36,8 @@ void main() {
       final sesion = SesionController(api: apiFixture());
       addTearDown(sesion.dispose);
       await abrirReal(tester, sesion);
-      expect(find.text('Hola, Paciente real de prueba.'), findsOneWidget);
-      expect(find.text('Hola, Andrea.'), findsNothing);
+      expect(find.text('Hola, Paciente'), findsOneWidget);
+      expect(find.text('Hola, Andrea'), findsNothing);
       await pulsar(tester, 'Estudios');
       expect(find.text('1 estudio encontrado'), findsOneWidget);
       await pulsar(tester, 'Ver resultado');

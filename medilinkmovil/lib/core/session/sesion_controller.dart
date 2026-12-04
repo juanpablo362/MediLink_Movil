@@ -20,6 +20,8 @@ class SesionController extends ChangeNotifier {
   String? _usuario;
   String? _token;
   DateTime? _expiracion;
+  DateTime? _cuentaExpira;
+  Future<void>? _cerrandoCuenta;
   ContactoLaboratorio? contacto;
   EstudiosRepositorio _repositorio = const EstudiosRepositorio();
   Timer? _vencimiento;
@@ -36,6 +38,7 @@ class SesionController extends ChangeNotifier {
   DateTime? get expiracion => _expiracion;
   bool get activa => _paciente != null;
   bool get esDemo => _paciente?.esDemo ?? false;
+  bool get esCuenta => _cuentaExpira != null;
   EstudiosRepositorio get repositorio => _repositorio;
 
   void entrar(String usuario) {
@@ -52,25 +55,42 @@ class SesionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<EstadoEnlace> abrirEnlace(String entrada) async {
+  Future<EstadoEnlace> abrirEnlace(String entrada) =>
+      _abrir(() async => (token: tokenDelEnlace(entrada), expira: null));
+
+  Future<EstadoEnlace> entrarCuenta(String usuario, String contrasena) =>
+      _abrir(() async {
+        await _cerrandoCuenta;
+        return api.acceso(usuario, contrasena);
+      });
+
+  Future<EstadoEnlace> _abrir(
+    Future<({String token, DateTime? expira})> Function() credencial,
+  ) async {
     _limpiar();
     final intento = _intento;
     cargando = true;
     error = null;
     notifyListeners();
     try {
-      final token = tokenDelEnlace(entrada);
+      final acceso = await credencial();
+      if (_destruida || intento != _intento) return EstadoEnlace.cancelado;
       final contactoFuture = api.contacto().then<ContactoLaboratorio?>(
         (c) => c,
         onError: (Object _) => null,
       );
-      final result = await api.resolver(token, 'api-$intento');
+      final result = await api.resolver(
+        acceso.token,
+        'api-$intento',
+        sesionExpira: acceso.expira,
+      );
       final datosContacto = await contactoFuture;
       if (_destruida || intento != _intento) return EstadoEnlace.cancelado;
       if (!result.expira.isAfter(DateTime.now())) {
         throw const ErrorApi('Este enlace ya venció.', estado: 410);
       }
-      _token = token;
+      _token = acceso.token;
+      _cuentaExpira = acceso.expira;
       _paciente = Paciente(id: 'api-$intento', nombre: result.nombre);
       _usuario = result.nombre;
       _expiracion = result.expira;
@@ -115,7 +135,11 @@ class SesionController extends ChangeNotifier {
         (v) => v,
         onError: (Object _) => contacto,
       );
-      final result = await api.resolver(_token!, _paciente!.id);
+      final result = await api.resolver(
+        _token!,
+        _paciente!.id,
+        sesionExpira: _cuentaExpira,
+      );
       final nuevoContacto = await c;
       if (_destruida || intento != _intento) return;
       _paciente = Paciente(id: _paciente!.id, nombre: result.nombre);
@@ -160,7 +184,11 @@ class SesionController extends ChangeNotifier {
     }
     final intento = _intento;
     try {
-      final bytes = await api.archivo(_token!, adjunto);
+      final bytes = await api.archivo(
+        _token!,
+        adjunto,
+        cuenta: _cuentaExpira != null,
+      );
       if (_destruida || intento != _intento) {
         throw const ErrorApi('La consulta terminó. Vuelve a abrir tu enlace.');
       }
@@ -179,19 +207,22 @@ class SesionController extends ChangeNotifier {
       throw const ErrorApi('Abre tu enlace para consultar este archivo.');
     }
     if (!_expiracion!.isAfter(DateTime.now())) {
-      const mensaje = 'Este enlace ya venció. Pide uno nuevo a tu laboratorio.';
+      final mensaje = _mensajeVencimiento;
       _invalidar(mensaje);
-      throw const ErrorApi(mensaje, estado: 410);
+      throw ErrorApi(mensaje, estado: 410);
     }
   }
+
+  String get _mensajeVencimiento => _cuentaExpira != null
+      ? 'Tu sesión venció. Inicia sesión nuevamente.'
+      : 'Este enlace ya venció. Pide uno nuevo a tu laboratorio.';
 
   void _programarVencimiento() {
     _vencimiento?.cancel();
     final espera = _expiracion!.difference(DateTime.now());
     _vencimiento = Timer(
       espera <= Duration.zero ? Duration.zero : espera,
-      () =>
-          _invalidar('Este enlace ya venció. Pide uno nuevo a tu laboratorio.'),
+      () => _invalidar(_mensajeVencimiento),
     );
   }
 
@@ -202,9 +233,13 @@ class SesionController extends ChangeNotifier {
   }
 
   void cerrar() {
+    final token = _cuentaExpira == null ? null : _token;
     _limpiar();
     error = null;
     notifyListeners();
+    if (token != null) {
+      _cerrandoCuenta = api.cerrarCuenta(token).catchError((Object _) {});
+    }
   }
 
   void cancelarConsulta() {
@@ -222,6 +257,7 @@ class SesionController extends ChangeNotifier {
     _usuario = null;
     _paciente = null;
     _expiracion = null;
+    _cuentaExpira = null;
     contacto = null;
     cargando = false;
     actualizando = false;
