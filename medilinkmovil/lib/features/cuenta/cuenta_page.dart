@@ -70,6 +70,8 @@ class CuentaPage extends StatelessWidget {
               Text(
                 p.esDemo
                     ? 'Paciente de demostración'
+                    : sesion.esCuenta
+                    ? 'Cuenta de paciente'
                     : 'Acceso mediante enlace del laboratorio',
                 style: TextStyle(color: medilinkTextoSecundario, fontSize: 14),
               ),
@@ -119,6 +121,8 @@ class CuentaPage extends StatelessWidget {
                     Text(
                       sesion.expiracion == null
                           ? 'Esta sesión de prueba vive en memoria y termina al cerrar la aplicación o salir.'
+                          : sesion.esCuenta
+                          ? 'Sesión vigente hasta ${_fecha(sesion.expiracion!)}.'
                           : 'Enlace vigente hasta ${_fecha(sesion.expiracion!)}. Compártelo solo con personas de confianza.',
                       style: const TextStyle(
                         color: medilinkTextoSecundario,

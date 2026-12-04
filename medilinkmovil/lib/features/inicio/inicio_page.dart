@@ -33,16 +33,9 @@ class InicioPage extends StatelessWidget {
     return PaginaPaciente(
       children: [
         EncabezadoPaciente(
-          titulo: 'Hola, ${paciente.nombre}.',
+          titulo: 'Hola, ${paciente.nombre.trim().split(RegExp(r'\s+')).first}',
           descripcion: 'Tu información, más cerca de ti.',
-          etiqueta: 'TU ESPACIO DE SALUD',
         ),
-        _HeroResultados(
-          cantidad: disponibles.length,
-          esDemo: paciente.esDemo,
-          onConsultar: () => onEstudios(EstadoEstudio.lista),
-        ),
-        const SizedBox(height: 22),
         Row(
           children: [
             const Expanded(
@@ -163,7 +156,7 @@ class InicioPage extends StatelessWidget {
             onTap: onAyuda,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   const IconoPaciente(Icons.chat_bubble_outline),
@@ -200,111 +193,6 @@ class InicioPage extends StatelessWidget {
       ],
     );
   }
-}
-
-class _HeroResultados extends StatelessWidget {
-  const _HeroResultados({
-    required this.cantidad,
-    required this.onConsultar,
-    required this.esDemo,
-  });
-  final bool esDemo;
-  final int cantidad;
-  final VoidCallback onConsultar;
-  @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: medilinkInk,
-      borderRadius: BorderRadius.circular(25),
-    ),
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -40,
-          top: 50,
-          child: ExcludeSemantics(
-            child: Icon(
-              Icons.task_outlined,
-              size: 130,
-              color: Color(0xFF53796A),
-            ),
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xFFCBE3D4),
-                  size: 17,
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'TODO A UN TOQUE',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      color: Color(0xFFCBE3D4),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              cantidad == 0
-                  ? esDemo
-                        ? 'Cuidamos cada\ndetalle.'
-                        : 'Tus resultados,\nen un solo lugar.'
-                  : 'Tus resultados\nestán listos.',
-              style: const TextStyle(
-                fontSize: 31,
-                fontWeight: FontWeight.w600,
-                height: 1.12,
-                letterSpacing: -.8,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.only(right: 28),
-              child: Text(
-                cantidad == 0
-                    ? esDemo
-                          ? 'Consulta aquí el estado de tus estudios.'
-                          : 'Aún no hay resultados liberados para este enlace.'
-                    : 'Tienes $cantidad ${cantidad == 1 ? 'estudio disponible' : 'estudios disponibles'} para consultar.',
-                style: const TextStyle(
-                  fontSize: 16,
-                  height: 1.6,
-                  color: Color(0xFFD1E1D9),
-                ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: onConsultar,
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFFFDDC7),
-                foregroundColor: medilinkInk,
-                minimumSize: const Size(0, 49),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-              ),
-              icon: const Icon(Icons.folder_open_outlined, size: 20),
-              label: const Text('Ver mis resultados'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
 }
 
 class ProgresoEstudio extends StatelessWidget {

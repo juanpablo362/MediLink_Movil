@@ -7,12 +7,12 @@ import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'api_fixtures.dart';
 import 'consulta_helpers.dart';
 
-Future<void> abrirDemo(WidgetTester tester) async {
-  await tester.pumpWidget(const MedilinkApp());
-  await tester.ensureVisible(find.text('Explorar demostración'));
+Future<SesionController> abrirDemo(WidgetTester tester) async {
+  final sesion = SesionController()..entrar('andrea');
+  addTearDown(sesion.dispose);
+  await tester.pumpWidget(MedilinkApp(sesion: sesion));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Explorar demostración'));
-  await tester.pumpAndSettle();
+  return sesion;
 }
 
 void main() {
@@ -23,17 +23,19 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MedilinkApp());
-      await tester.ensureVisible(find.text('Entrar'));
+      final sesion = SesionController();
+      addTearDown(sesion.dispose);
+      await tester.pumpWidget(MedilinkApp(sesion: sesion));
+      await tester.ensureVisible(find.text('Iniciar sesión'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Entrar'));
+      await tester.tap(find.text('Iniciar sesión'));
       await tester.pumpAndSettle();
       expect(find.text('Escribe tu usuario.'), findsOneWidget);
-      await tester.ensureVisible(find.text('Explorar demostración'));
+      expect(find.text('Explorar demostración'), findsNothing);
+      expect(find.text('Tu salud,\nsiempre contigo.'), findsNothing);
+      sesion.entrar('andrea');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Explorar demostración'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hola, Andrea.'), findsOneWidget);
+      expect(find.text('Hola, Andrea'), findsOneWidget);
       await tester.tap(find.text('Estudios'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -97,15 +99,15 @@ void main() {
     expect(find.text('Tus estudios'), findsNothing);
     await tester.enterText(find.byKey(const Key('enlace')), tokenB);
     await consultarEnlace(tester, sesion);
-    expect(find.text('Hola, Roberto.'), findsOneWidget);
-    expect(find.text('Hola, Andrea.'), findsNothing);
+    expect(find.text('Hola, Roberto'), findsOneWidget);
+    expect(find.text('Hola, Andrea'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('salir restablece la identidad y los avisos leídos', (
     tester,
   ) async {
-    await abrirDemo(tester);
+    final sesion = await abrirDemo(tester);
     await tester.tap(find.text('Avisos'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Marcar como leídos'));
@@ -119,10 +121,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salir'));
     await tester.pumpAndSettle();
-    expect(find.text('Hola, Andrea.'), findsNothing);
-    await tester.ensureVisible(find.text('Explorar demostración'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Explorar demostración'));
+    expect(find.text('Hola, Andrea'), findsNothing);
+    sesion.entrar('andrea');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avisos'));
     await tester.pumpAndSettle();

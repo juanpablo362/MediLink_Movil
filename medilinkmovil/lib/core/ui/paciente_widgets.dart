@@ -139,12 +139,14 @@ class EstadoPill extends StatelessWidget {
           color: disponible ? medilinkOk700 : const Color(0xFF80571E),
         ),
         const SizedBox(width: 5),
-        Text(
-          disponible ? 'Disponible' : 'En proceso',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: disponible ? medilinkOk700 : const Color(0xFF80571E),
+        Flexible(
+          child: Text(
+            disponible ? 'Disponible' : 'En proceso',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: disponible ? medilinkOk700 : const Color(0xFF80571E),
+            ),
           ),
         ),
       ],
@@ -162,13 +164,12 @@ class TarjetaEstudio extends StatelessWidget {
   final VoidCallback onAbrir;
   @override
   Widget build(BuildContext context) => Superficie(
+    padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 16,
-          runSpacing: 12,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconoPaciente(
               estudio.esImagen
@@ -176,19 +177,30 @@ class TarjetaEstudio extends StatelessWidget {
                   : Icons.description_outlined,
               calido: !estudio.disponible,
             ),
-            EstadoPill(disponible: estudio.disponible),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 9),
+                child: Text(
+                  estudio.categoria.toUpperCase(),
+                  style: const TextStyle(
+                    color: medilinkTextoSecundario,
+                    fontSize: 12,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+              ),
+            ),
+            Flexible(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.topRight,
+                child: EstadoPill(disponible: estudio.disponible),
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 18),
-        Text(
-          estudio.categoria.toUpperCase(),
-          style: const TextStyle(
-            color: medilinkTextoSecundario,
-            fontSize: 12,
-            letterSpacing: 1.1,
-          ),
-        ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 8),
         Text(
           estudio.nombre,
           style: const TextStyle(
@@ -198,7 +210,7 @@ class TarjetaEstudio extends StatelessWidget {
             height: 1.3,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         Text(
           [
             estudio.folio,
@@ -206,8 +218,8 @@ class TarjetaEstudio extends StatelessWidget {
           ].join(' · '),
           style: const TextStyle(color: medilinkTextoSecundario, fontSize: 14),
         ),
-        const SizedBox(height: 8),
-        if (estudio.medico.isNotEmpty)
+        if (estudio.medico.isNotEmpty) ...[
+          const SizedBox(height: 6),
           Row(
             children: [
               const Icon(
@@ -227,7 +239,8 @@ class TarjetaEstudio extends StatelessWidget {
               ),
             ],
           ),
-        const SizedBox(height: 20),
+        ],
+        const SizedBox(height: 12),
         if (!estudio.disponible) ...[
           Text(
             'Entrega estimada: ${estudio.entrega}',
@@ -235,7 +248,7 @@ class TarjetaEstudio extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        OutlinedButton.icon(
+        FilledButton.icon(
           onPressed: onAbrir,
           icon: Icon(
             estudio.disponible ? Icons.visibility_outlined : Icons.schedule,
@@ -244,10 +257,10 @@ class TarjetaEstudio extends StatelessWidget {
           label: Text(
             estudio.disponible ? 'Ver resultado' : 'Consultar estado',
           ),
-          style: OutlinedButton.styleFrom(
+          style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
-            foregroundColor: medilinkInk,
-            side: const BorderSide(color: Color(0xFFCFDCD3)),
+            backgroundColor: estudio.disponible ? medilinkInk : medilinkFondo,
+            foregroundColor: estudio.disponible ? Colors.white : medilinkInk,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

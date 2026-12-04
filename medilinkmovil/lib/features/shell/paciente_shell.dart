@@ -63,104 +63,59 @@ class _PacienteShellState extends State<PacienteShell> {
     final avisos = paciente.esDemo
         ? widget.repositorio.listar(pacienteId: paciente.id)
         : <Estudio>[];
-    final sinLeer = avisos.where((e) => !_leidos.contains(e.id)).length;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(bottom: BorderSide(color: medilinkBorde)),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 724),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 10, 14, 10),
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: MedilinkLogo(compacto: true),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Ver notificaciones',
-                          onPressed: () => _irA(2),
-                          icon: Badge(
-                            isLabelVisible: sinLeer > 0,
-                            label: Text('$sinLeer'),
-                            backgroundColor: medilinkCoralDark,
-                            child: const Icon(
-                              Icons.notifications_outlined,
-                              color: medilinkInk,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 724),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: MedilinkLogo(compacto: true),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Tooltip(
-                          message: 'Ver mi cuenta',
-                          child: Semantics(
-                            button: true,
-                            label: 'Ver mi cuenta',
-                            child: InkWell(
-                              onTap: () => _irA(3),
-                              customBorder: const CircleBorder(),
-                              child: CircleAvatar(
-                                radius: 23,
-                                backgroundColor: const Color(0xFFE6EEE7),
-                                foregroundColor: medilinkInk,
-                                child: Text(
-                                  paciente.iniciales,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
+                          if (!paciente.esDemo)
+                            IconButton.outlined(
+                              tooltip: widget.sesion.actualizando
+                                  ? 'Actualizando resultados'
+                                  : 'Actualizar resultados',
+                              onPressed: widget.sesion.actualizando
+                                  ? null
+                                  : widget.sesion.recargar,
+                              icon: widget.sesion.actualizando
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.refresh),
                             ),
+                        ],
+                      ),
+                      if (widget.sesion.errorActualizacion != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            widget.sesion.errorActualizacion!,
+                            style: const TextStyle(color: medilinkCoralDark),
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-            if (!paciente.esDemo)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: widget.sesion.actualizando
-                            ? null
-                            : widget.sesion.recargar,
-                        icon: const Icon(Icons.refresh),
-                        label: Text(
-                          widget.sesion.actualizando
-                              ? 'Actualizando…'
-                              : 'Actualizar resultados',
-                        ),
-                      ),
-                    ),
-                    if (widget.sesion.errorActualizacion != null)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          widget.sesion.errorActualizacion!,
-                          style: const TextStyle(color: medilinkCoralDark),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
             Expanded(
               child: IndexedStack(
                 index: _indice,
@@ -206,27 +161,30 @@ class _PacienteShellState extends State<PacienteShell> {
           selectedIndex: _indice,
           onDestinationSelected: _irA,
           backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFFE4EEE6),
+          indicatorColor: medilinkInk,
           elevation: 0,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
+              selectedIcon: Icon(Icons.home_outlined, color: Colors.white),
               label: 'Inicio',
             ),
             NavigationDestination(
               icon: Icon(Icons.folder_open_outlined),
-              selectedIcon: Icon(Icons.folder),
+              selectedIcon: Icon(
+                Icons.folder_open_outlined,
+                color: Colors.white,
+              ),
               label: 'Estudios',
             ),
             NavigationDestination(
               icon: Icon(Icons.notifications_none),
-              selectedIcon: Icon(Icons.notifications),
+              selectedIcon: Icon(Icons.notifications_none, color: Colors.white),
               label: 'Avisos',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
+              selectedIcon: Icon(Icons.person_outline, color: Colors.white),
               label: 'Cuenta',
             ),
           ],

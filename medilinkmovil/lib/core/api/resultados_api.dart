@@ -75,18 +75,42 @@ class ResultadosApi {
     pathSegments: [...baseUrl.pathSegments.where((s) => s.isNotEmpty), ...ruta],
   );
 
-  Future<http.Response> _json(List<String> ruta) async {
+  Future<http.Response> _json(
+    List<String> ruta, {
+    String? bearer,
+    Map<String, String>? body,
+    bool post = false,
+    int esperado = 200,
+  }) async {
     try {
-      final request = http.Request('GET', _url(ruta))..followRedirects = false;
+      final request = http.Request(post ? 'POST' : 'GET', _url(ruta))
+        ..followRedirects = false;
+      if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
+      if (body != null) {
+        request.headers['Content-Type'] = 'application/json';
+        request.body = jsonEncode(body);
+      }
       final streamed = await _client
           .send(request)
           .timeout(const Duration(seconds: 15));
-      if (streamed.statusCode != 200) {
+      if (streamed.statusCode != esperado) {
         await streamed.stream.listen((_) {}).cancel();
+        if (post && streamed.statusCode == 401) {
+          throw const ErrorApi(
+            'Usuario o contraseña incorrectos.',
+            estado: 401,
+          );
+        }
+        if (post && streamed.statusCode == 409) {
+          throw const ErrorApi(
+            'No se pudo crear la cuenta. Prueba con otro usuario o inicia sesión.',
+            estado: 409,
+          );
+        }
         throw _error(streamed.statusCode);
       }
       final bytes = await _leer(streamed, 4 * 1024 * 1024);
-      return http.Response.bytes(bytes, 200);
+      return http.Response.bytes(bytes, esperado);
     } on TimeoutException {
       throw const ErrorApi('La consulta tardó demasiado. Vuelve a intentar.');
     } on http.ClientException {
@@ -113,12 +137,49 @@ class ResultadosApi {
     }
   }
 
-  Future<ResultadosPaciente> resolver(String token, String scopeId) async {
+  Future<({String token, DateTime expira})> acceso(
+    String usuario,
+    String contrasena,
+  ) async {
+    final response = await _json(
+      ['auth', 'login'],
+      post: true,
+      body: {'usuario': usuario, 'contrasena': contrasena, 'tipo': 'paciente'},
+    );
+    final data =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    return (
+      token: data['accessToken'] as String,
+      expira: DateTime.parse(data['expira'] as String),
+    );
+  }
+
+  Future<void> activar(String codigo, String usuario, String contrasena) async {
+    await _json(
+      ['cuentas-paciente', 'activar'],
+      post: true,
+      esperado: 204,
+      body: {'token': codigo, 'usuario': usuario, 'contrasena': contrasena},
+    );
+  }
+
+  Future<void> cerrarCuenta(String token) async {
+    await _json(['auth', 'logout'], post: true, bearer: token, esperado: 204);
+  }
+
+  Future<ResultadosPaciente> resolver(
+    String token,
+    String scopeId, {
+    DateTime? sesionExpira,
+  }) async {
     try {
-      final data = jsonDecode(
-        utf8.decode((await _json(['resultados', token])).bodyBytes),
-      ) as Map<String, dynamic>;
-      final expira = DateTime.parse(data['expira'] as String);
+      final response = await _json([
+        'resultados',
+        sesionExpira == null ? token : 'cuenta',
+      ], bearer: sesionExpira == null ? null : token);
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final expira = sesionExpira ?? DateTime.parse(data['expira'] as String);
       if (!expira.isAfter(DateTime.now())) throw _error(410);
       if (data['estado'] != 'ok') throw const FormatException();
       final estudios = <Estudio>[];
@@ -172,7 +233,11 @@ class ResultadosApi {
     }
   }
 
-  Future<Uint8List> archivo(String token, Adjunto archivo) async {
+  Future<Uint8List> archivo(
+    String token,
+    Adjunto archivo, {
+    bool cuenta = false,
+  }) async {
     if (archivo.tamano > maxArchivo) {
       throw const ErrorApi(
         'Este archivo supera los 64 MiB permitidos en la app. Solicítalo al laboratorio.',
@@ -182,8 +247,9 @@ class ResultadosApi {
     try {
       final req = http.Request(
         'GET',
-        _url(['resultados', token, 'archivos', archivo.id]),
+        _url(['resultados', cuenta ? 'cuenta' : token, 'archivos', archivo.id]),
       )..followRedirects = false;
+      if (cuenta) req.headers['Authorization'] = 'Bearer $token';
       final response = await _client
           .send(req)
           .timeout(const Duration(seconds: 20));
