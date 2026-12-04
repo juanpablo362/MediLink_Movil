@@ -50,3 +50,6 @@ app.*.map.json
 # Firebase local configuration
 /firebase-secrets.json
 /android/app/google-services.json
+
+# Per-machine Dart/Flutter settings
+/.vscode/settings.json
