@@ -1,7 +1,10 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:medilinkmovil/core/notifications/push_notification_service.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
+import 'package:medilinkmovil/firebase_options.dart';
 
 class NotificacionesPage extends StatelessWidget {
   const NotificacionesPage({
@@ -27,6 +30,8 @@ class NotificacionesPage extends StatelessWidget {
           descripcion: 'Novedades sobre tus estudios.',
           etiqueta: 'AL TANTO DE TU SALUD',
         ),
+        if (!esDemo && DefaultFirebaseOptions.available)
+          const _AvisosPush(),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -144,4 +149,62 @@ class NotificacionesPage extends StatelessWidget {
       ],
     );
   }
+}
+
+class _AvisosPush extends StatefulWidget {
+  const _AvisosPush();
+
+  @override
+  State<_AvisosPush> createState() => _AvisosPushState();
+}
+
+class _AvisosPushState extends State<_AvisosPush> {
+  final _push = PushNotificationService.instance;
+  RemoteMessage? _mensajeInicial;
+  bool _solicitando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _mensajeInicial = _push.takeInitialMessage();
+  }
+
+  Future<void> _activar() async {
+    setState(() => _solicitando = true);
+    try {
+      final token = await _push.requestPermissionAndGetToken();
+      if (!mounted) return;
+      final mensaje = token == null
+          ? 'No se activaron los avisos. Revisa los permisos de la app.'
+          : 'Avisos activados en este dispositivo.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudieron activar los avisos.')),
+      );
+    } finally {
+      if (mounted) setState(() => _solicitando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OutlinedButton.icon(
+        onPressed: _solicitando ? null : _activar,
+        icon: const Icon(Icons.notifications_outlined),
+        label: const Text('Activar notificaciones'),
+      ),
+      StreamBuilder<RemoteMessage>(
+        stream: _push.messages,
+        initialData: _mensajeInicial,
+        builder: (context, snapshot) => snapshot.hasData
+            ? const Text('Recibiste un aviso. Actualiza tus resultados para consultar novedades.')
+            : const SizedBox.shrink(),
+      ),
+      const SizedBox(height: 12),
+    ],
+  );
 }
