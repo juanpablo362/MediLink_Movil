@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/notifications/push_notification_service.dart';
@@ -13,6 +15,7 @@ class NotificacionesPage extends StatelessWidget {
     required this.leidos,
     required this.onAbrir,
     required this.onMarcarTodos,
+    this.registrarPush,
     this.esDemo = true,
   });
   final List<Estudio> estudios;
@@ -20,6 +23,7 @@ class NotificacionesPage extends StatelessWidget {
   final ValueChanged<Estudio> onAbrir;
   final VoidCallback onMarcarTodos;
   final bool esDemo;
+  final Future<void> Function(String fid)? registrarPush;
   @override
   Widget build(BuildContext context) {
     final pendientes = estudios.where((e) => !leidos.contains(e.id)).length;
@@ -30,7 +34,8 @@ class NotificacionesPage extends StatelessWidget {
           descripcion: 'Novedades sobre tus estudios.',
           etiqueta: 'AL TANTO DE TU SALUD',
         ),
-        if (!esDemo && DefaultFirebaseOptions.available) const _AvisosPush(),
+        if (registrarPush != null && DefaultFirebaseOptions.available)
+          _AvisosPush(registrar: registrarPush!),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -105,7 +110,7 @@ class NotificacionesPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${e.folio} · ${e.fecha}',
+                      [e.folio, if (e.fecha.isNotEmpty) e.fecha].join(' · '),
                       style: const TextStyle(
                         fontSize: 14,
                         color: medilinkTextoSecundario,
@@ -151,7 +156,8 @@ class NotificacionesPage extends StatelessWidget {
 }
 
 class _AvisosPush extends StatefulWidget {
-  const _AvisosPush();
+  const _AvisosPush({required this.registrar});
+  final Future<void> Function(String fid) registrar;
 
   @override
   State<_AvisosPush> createState() => _AvisosPushState();
@@ -160,26 +166,55 @@ class _AvisosPush extends StatefulWidget {
 class _AvisosPushState extends State<_AvisosPush> {
   final _push = PushNotificationService.instance;
   RemoteMessage? _mensajeInicial;
+  StreamSubscription<String>? _registro;
   bool _solicitando = false;
+  bool _activados = false;
 
   @override
   void initState() {
     super.initState();
     _mensajeInicial = _push.takeInitialMessage();
+    _registro = _push.registrations.listen((fid) {
+      if (_activados && !_solicitando) unawaited(_renovar(fid));
+    });
+    if (_push.optedIn) unawaited(_activar(solicitarPermiso: false));
   }
 
-  Future<void> _activar() async {
+  @override
+  void dispose() {
+    unawaited(_registro?.cancel());
+    super.dispose();
+  }
+
+  Future<void> _renovar(String fid) async {
+    try {
+      await widget.registrar(fid);
+    } catch (_) {
+      if (mounted) setState(() => _activados = false);
+    }
+  }
+
+  Future<void> _activar({required bool solicitarPermiso}) async {
     setState(() => _solicitando = true);
     try {
-      final activados = await _push.enable();
+      final fid = await _push.register(requestPermission: solicitarPermiso);
       if (!mounted) return;
-      final mensaje = activados
-          ? 'Avisos activados en este dispositivo.'
-          : 'No se activaron los avisos. Revisa los permisos de la app.';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(mensaje)));
+      if (fid != null) {
+        await widget.registrar(fid);
+        if (solicitarPermiso) await _push.rememberOptIn();
+        if (mounted) setState(() => _activados = true);
+        return;
+      }
+      if (!solicitarPermiso) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se activaron los avisos. Revisa los permisos de la app.',
+          ),
+        ),
+      );
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !solicitarPermiso) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No se pudieron activar los avisos.')),
       );
@@ -193,9 +228,13 @@ class _AvisosPushState extends State<_AvisosPush> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       OutlinedButton.icon(
-        onPressed: _solicitando ? null : _activar,
+        onPressed: _solicitando || _activados
+            ? null
+            : () => _activar(solicitarPermiso: true),
         icon: const Icon(Icons.notifications_outlined),
-        label: const Text('Activar notificaciones'),
+        label: Text(
+          _activados ? 'Notificaciones activadas' : 'Activar notificaciones',
+        ),
       ),
       StreamBuilder<RemoteMessage>(
         stream: _push.messages,

@@ -119,6 +119,15 @@ class SesionController extends ChangeNotifier {
     }
   }
 
+  Future<void> registrarDispositivoPush(String fid) async {
+    if (!esCuenta || _token == null) {
+      throw const ErrorApi(
+        'Inicia sesión con tu cuenta para activar las notificaciones.',
+      );
+    }
+    await api.registrarDispositivoPush(_token!, fid);
+  }
+
   Future<void> recargar() async {
     if (esDemo || !activa || actualizando) return;
     try {
