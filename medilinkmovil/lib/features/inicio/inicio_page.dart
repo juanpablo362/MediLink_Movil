@@ -5,6 +5,8 @@ import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
 
+/// Resumen de los estudios del paciente. Recibe los datos cargados por la sesión
+/// y delega la navegación a PacienteShell mediante funciones de retorno.
 class InicioPage extends StatelessWidget {
   const InicioPage({
     super.key,
@@ -16,16 +18,22 @@ class InicioPage extends StatelessWidget {
   });
   final Paciente paciente;
   final EstudiosRepositorio repositorio;
+  // Un estado abre Estudios con ese filtro; null corresponde a «Ver todos».
   final ValueChanged<EstadoEstudio?> onEstudios;
+  // PacienteShell abre el detalle del estudio o la pantalla de ayuda.
   final ValueChanged<Estudio> onDetalle;
   final VoidCallback onAyuda;
 
   @override
   Widget build(BuildContext context) {
+    // Consulta los datos en memoria del paciente actual y los separa por estado.
+    // La carga inicial y las actualizaciones desde la API las coordina la sesión.
     final disponibles = repositorio.listar(
       pacienteId: paciente.id,
       estado: EstadoEstudio.lista,
     );
+    // La integración actual con la API carga únicamente resultados liberados.
+    // Los datos de demostración también incluyen estudios en proceso.
     final pendientes = repositorio.listar(
       pacienteId: paciente.id,
       estado: EstadoEstudio.enProceso,
@@ -33,6 +41,7 @@ class InicioPage extends StatelessWidget {
     return PaginaPaciente(
       children: [
         EncabezadoPaciente(
+          // Usa la primera palabra del nombre para personalizar el saludo.
           titulo: 'Hola, ${paciente.nombre.trim().split(RegExp(r'\s+')).first}',
           descripcion: 'Tu información, más cerca de ti.',
         ),
@@ -55,6 +64,8 @@ class InicioPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
+        // El resumen muestra el primer disponible en el orden del repositorio.
+        // Al tocar su botón, se entrega ese mismo estudio a onDetalle.
         if (disponibles.isNotEmpty)
           TarjetaEstudio(
             estudio: disponibles.first,
@@ -66,6 +77,8 @@ class InicioPage extends StatelessWidget {
             descripcion:
                 'Tus resultados aparecerán cuando el laboratorio los libere.',
           ),
+        // Este bloque aparece cuando existen pendientes. Resume su cantidad
+        // y toma el folio y la fecha de entrega del primero de la lista.
         if (pendientes.isNotEmpty) ...[
           const SizedBox(height: 18),
           Superficie(
@@ -141,6 +154,7 @@ class InicioPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 TextButton(
+                  // Cambia a Estudios con el filtro «En proceso» seleccionado.
                   onPressed: () => onEstudios(EstadoEstudio.enProceso),
                   child: const Text('Consultar estado'),
                 ),
@@ -189,12 +203,15 @@ class InicioPage extends StatelessWidget {
             ),
           ),
         ),
+        // Identifica el contenido ficticio cuando se utiliza una sesión demo.
         NotaDemo(visible: paciente.esDemo),
       ],
     );
   }
 }
 
+/// Indicador visual reutilizado en Inicio y en el detalle de un pendiente.
+/// Recibida y En proceso están activos; disponible activa también Lista.
 class ProgresoEstudio extends StatelessWidget {
   const ProgresoEstudio({super.key, this.disponible = false});
   final bool disponible;
