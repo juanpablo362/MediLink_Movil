@@ -27,6 +27,47 @@ Future<void> abrirReal(WidgetTester tester, SesionController sesion) async {
 
 void main() {
   testWidgets(
+    'actualizar muestra un aviso cuando el laboratorio libera el estudio',
+    (tester) async {
+      final datos = resultadosFixture();
+      final orden = (datos['ordenes'] as List).single as Map<String, Object?>;
+      orden['estado'] = 'abierta';
+      final sesion = SesionController(
+        api: apiFixture(
+          responder: (req) async {
+            if (req.url.path.endsWith('/login')) {
+              return jsonFixture({
+                'accessToken': 'jwt-prueba',
+                'expira': DateTime.now()
+                    .add(const Duration(hours: 1))
+                    .toIso8601String(),
+              });
+            }
+            if (req.url.path.endsWith('/contacto')) return contactoFixture();
+            return jsonFixture(datos);
+          },
+        ),
+      );
+      addTearDown(sesion.dispose);
+      await tester.runAsync(
+        () => sesion.entrarCuenta('paciente', 'clave-de-prueba'),
+      );
+      await tester.pumpWidget(MedilinkApp(sesion: sesion));
+      await tester.pumpAndSettle();
+      await pulsar(tester, 'Avisos');
+      expect(find.text('Todo al día'), findsOneWidget);
+
+      orden['estado'] = 'cerrada';
+      await tester.runAsync(() => sesion.recargar());
+      await tester.pumpAndSettle();
+      expect(find.text('Tu resultado está listo'), findsOneWidget);
+      expect(find.text('1 sin leer'), findsOneWidget);
+      await pulsar(tester, 'Marcar como leídos');
+      expect(find.text('0 sin leer'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'enlace, estudios, detalle y cuenta presentan los datos autorizados del servidor',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);

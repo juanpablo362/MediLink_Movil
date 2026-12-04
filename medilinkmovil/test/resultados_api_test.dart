@@ -10,6 +10,39 @@ import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'api_fixtures.dart';
 
 void main() {
+  test('la cuenta muestra órdenes abiertas sin exponer sus adjuntos', () async {
+    final expira = DateTime.now().add(const Duration(minutes: 30));
+    final datos = resultadosFixture();
+    final orden = (datos['ordenes'] as List).single as Map<String, Object?>;
+    final api = apiFixture(
+      responder: (req) async {
+        expect(req.url.path, '/api/v1/resultados/cuenta');
+        expect(req.url.queryParameters['incluirPendientes'], 'true');
+        expect(req.headers['authorization'], 'Bearer jwt-de-prueba');
+        return jsonFixture(datos);
+      },
+    );
+    addTearDown(api.close);
+
+    orden['estado'] = 'abierta';
+    final pendientes = await api.resolver(
+      'jwt-de-prueba',
+      'paciente',
+      sesionExpira: expira,
+    );
+    expect(pendientes.estudios.single.estado, EstadoEstudio.enProceso);
+    expect(pendientes.estudios.single.adjuntos, isEmpty);
+
+    orden['estado'] = 'cerrada';
+    final liberados = await api.resolver(
+      'jwt-de-prueba',
+      'paciente',
+      sesionExpira: expira,
+    );
+    expect(liberados.estudios.single.estado, EstadoEstudio.lista);
+    expect(liberados.estudios.single.adjuntos, hasLength(2));
+  });
+
   test('rechaza archivos demasiado grandes antes de descargarlos y firmas incorrectas', () async {
     var peticiones = 0;
     final api = apiFixture(

@@ -78,13 +78,14 @@ class ResultadosApi {
   Future<http.Response> _json(
     List<String> ruta, {
     String? bearer,
+    Map<String, String>? query,
     Map<String, String>? body,
-    bool post = false,
+    String metodo = 'GET',
     int esperado = 200,
   }) async {
     try {
-      final request = http.Request(post ? 'POST' : 'GET', _url(ruta))
-        ..followRedirects = false;
+      final url = _url(ruta).replace(queryParameters: query);
+      final request = http.Request(metodo, url)..followRedirects = false;
       if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
       if (body != null) {
         request.headers['Content-Type'] = 'application/json';
@@ -95,13 +96,13 @@ class ResultadosApi {
           .timeout(const Duration(seconds: 15));
       if (streamed.statusCode != esperado) {
         await streamed.stream.listen((_) {}).cancel();
-        if (post && streamed.statusCode == 401) {
+        if (metodo == 'POST' && streamed.statusCode == 401) {
           throw const ErrorApi(
             'Usuario o contraseña incorrectos.',
             estado: 401,
           );
         }
-        if (post && streamed.statusCode == 409) {
+        if (metodo == 'POST' && streamed.statusCode == 409) {
           throw const ErrorApi(
             'No se pudo crear la cuenta. Prueba con otro usuario o inicia sesión.',
             estado: 409,
@@ -143,7 +144,7 @@ class ResultadosApi {
   ) async {
     final response = await _json(
       ['auth', 'login'],
-      post: true,
+      metodo: 'POST',
       body: {'usuario': usuario, 'contrasena': contrasena, 'tipo': 'paciente'},
     );
     final data =
@@ -157,14 +158,29 @@ class ResultadosApi {
   Future<void> activar(String codigo, String usuario, String contrasena) async {
     await _json(
       ['cuentas-paciente', 'activar'],
-      post: true,
+      metodo: 'POST',
       esperado: 204,
       body: {'token': codigo, 'usuario': usuario, 'contrasena': contrasena},
     );
   }
 
   Future<void> cerrarCuenta(String token) async {
-    await _json(['auth', 'logout'], post: true, bearer: token, esperado: 204);
+    await _json(
+      ['auth', 'logout'],
+      metodo: 'POST',
+      bearer: token,
+      esperado: 204,
+    );
+  }
+
+  Future<void> registrarDispositivoPush(String token, String fid) async {
+    await _json(
+      ['cuentas-paciente', 'dispositivo-push'],
+      metodo: 'PUT',
+      bearer: token,
+      esperado: 204,
+      body: {'fid': fid},
+    );
   }
 
   Future<ResultadosPaciente> resolver(
@@ -173,10 +189,13 @@ class ResultadosApi {
     DateTime? sesionExpira,
   }) async {
     try {
-      final response = await _json([
-        'resultados',
-        sesionExpira == null ? token : 'cuenta',
-      ], bearer: sesionExpira == null ? null : token);
+      final response = await _json(
+        ['resultados', sesionExpira == null ? token : 'cuenta'],
+        bearer: sesionExpira == null ? null : token,
+        query: sesionExpira == null
+            ? null
+            : const {'incluirPendientes': 'true'},
+      );
       final data =
           jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
       final expira = sesionExpira ?? DateTime.parse(data['expira'] as String);
@@ -185,9 +204,11 @@ class ResultadosApi {
       final estudios = <Estudio>[];
       for (final orden in data['ordenes'] as List) {
         final fecha = DateTime.parse(orden['fechaEntrega'] as String).toLocal();
+        final estadoOrden = orden['estado'];
+        final disponible = estadoOrden == null || estadoOrden == 'cerrada';
         for (final e in orden['estudios'] as List) {
           final archivos = <Adjunto>[];
-          for (final a in e['adjuntos'] as List) {
+          for (final a in disponible ? e['adjuntos'] as List : const []) {
             final tipo = a['tipo'] as String;
             if (!['pdf', 'dicom'].contains(tipo)) continue;
             archivos.add(
@@ -211,7 +232,9 @@ class ResultadosApi {
               medico: '',
               entrega:
                   '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}',
-              estado: EstadoEstudio.lista,
+              estado: disponible
+                  ? EstadoEstudio.lista
+                  : EstadoEstudio.enProceso,
               esImagen: e['dicom'] as bool,
               origenApi: true,
               adjuntos: List.unmodifiable(archivos),

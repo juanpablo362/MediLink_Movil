@@ -60,9 +60,10 @@ class _PacienteShellState extends State<PacienteShell> {
   @override
   Widget build(BuildContext context) {
     final paciente = widget.sesion.paciente!;
-    final avisos = paciente.esDemo
-        ? widget.repositorio.listar(pacienteId: paciente.id)
-        : <Estudio>[];
+    final avisos = widget.repositorio.listar(
+      pacienteId: paciente.id,
+      estado: paciente.esDemo ? null : EstadoEstudio.lista,
+    );
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -136,6 +137,9 @@ class _PacienteShellState extends State<PacienteShell> {
                   ),
                   NotificacionesPage(
                     esDemo: paciente.esDemo,
+                    registrarPush: widget.sesion.esCuenta
+                        ? widget.sesion.registrarDispositivoPush
+                        : null,
                     estudios: avisos,
                     leidos: _leidos,
                     onAbrir: (e) {
