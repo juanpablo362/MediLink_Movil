@@ -7,7 +7,8 @@ import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-import 'package:medilinkmovil/features/estudios/data/informe_demo.dart';
+
+import 'informe_view_model.dart';
 
 class InformePage extends StatefulWidget {
   const InformePage({
@@ -24,37 +25,30 @@ class InformePage extends StatefulWidget {
 }
 
 class _InformePageState extends State<InformePage> {
-  Adjunto? _adjunto;
-  late Future<Uint8List> _pdf;
+  late final _modelo = InformeViewModel(
+    widget.estudio,
+    widget.paciente,
+    widget.sesion,
+  );
   bool _exportando = false;
-  @override
-  void initState() {
-    super.initState();
-    _adjunto = widget.estudio.pdfs.firstOrNull;
-    _pdf = _cargar();
-  }
 
-  Future<Uint8List> _cargar() {
-    if (!widget.estudio.origenApi) {
-      return const InformeDemo().generar(widget.estudio, widget.paciente);
-    }
-    if (_adjunto == null || widget.sesion == null) {
-      return Future.error(const ErrorApi('No hay un informe disponible.'));
-    }
-    return widget.sesion!.archivo(widget.estudio, _adjunto!);
+  @override
+  void dispose() {
+    _modelo.dispose();
+    super.dispose();
   }
 
   Future<void> _exportar() async {
     if (_exportando) return;
     setState(() => _exportando = true);
     try {
-      final datos = await _pdf;
+      final datos = await _modelo.pdf;
       if (!mounted) return;
       if (widget.estudio.origenApi && widget.sesion?.activa != true) return;
       final ok = await Printing.sharePdf(
         bytes: datos,
         filename:
-            _adjunto?.nombreSeguro ??
+            _modelo.adjunto?.nombreSeguro ??
             '${widget.estudio.folio}-${widget.estudio.id}-demo.pdf',
       );
       if (!ok && mounted) {
@@ -77,7 +71,12 @@ class _InformePageState extends State<InformePage> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(mensaje)));
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _modelo,
+    builder: (context, _) => _contenido(context),
+  );
+
+  Widget _contenido(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
         widget.estudio.origenApi ? 'Informe del estudio' : 'Informe de muestra',
@@ -100,16 +99,13 @@ class _InformePageState extends State<InformePage> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: DropdownButton<Adjunto>(
-              value: _adjunto,
+              value: _modelo.adjunto,
               isExpanded: true,
               onChanged: _exportando
                   ? null
                   : (a) {
                       if (a != null) {
-                        setState(() {
-                          _adjunto = a;
-                          _pdf = _cargar();
-                        });
+                        _modelo.seleccionar(a);
                       }
                     },
               items: widget.estudio.pdfs
@@ -127,7 +123,7 @@ class _InformePageState extends State<InformePage> {
           ),
         Expanded(
           child: FutureBuilder<Uint8List>(
-            future: _pdf,
+            future: _modelo.pdf,
             builder: (context, snapshot) {
               if (snapshot.hasError) return _fallo(snapshot.error);
               if (snapshot.connectionState != ConnectionState.done ||
@@ -139,7 +135,7 @@ class _InformePageState extends State<InformePage> {
                 );
               }
               return PdfPreview(
-                key: ValueKey(_adjunto?.id),
+                key: ValueKey(_modelo.adjunto?.id),
                 build: (_) async => snapshot.data!,
                 allowPrinting: false,
                 allowSharing: false,
@@ -194,7 +190,7 @@ class _InformePageState extends State<InformePage> {
           ),
           const SizedBox(height: 16),
           OutlinedButton(
-            onPressed: () => setState(() => _pdf = _cargar()),
+            onPressed: _modelo.recargar,
             child: const Text('Volver a intentar'),
           ),
         ],

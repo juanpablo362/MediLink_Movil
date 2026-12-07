@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 
+import 'enlace_cuenta_view_model.dart';
+
 class EnlaceCuentaPage extends StatefulWidget {
   const EnlaceCuentaPage({super.key, required this.api});
   final ResultadosApi api;
@@ -15,11 +17,11 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
   final _codigo = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
-  bool _guardando = false;
-  String? _error;
+  late final _modelo = EnlaceCuentaViewModel(widget.api);
 
   @override
   void dispose() {
+    _modelo.dispose();
     _codigo.dispose();
     _usuario.dispose();
     _contrasena.dispose();
@@ -27,31 +29,23 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
   }
 
   Future<void> _activar() async {
-    if (_guardando || !_form.currentState!.validate()) return;
+    if (_modelo.guardando || !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() {
-      _guardando = true;
-      _error = null;
-    });
-    final usuario = _usuario.text.trim();
-    try {
-      await widget.api.activar(_codigo.text.trim(), usuario, _contrasena.text);
-      if (mounted) Navigator.of(context).pop(usuario);
-    } on ErrorApi catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _guardando = false;
-        _error = switch (error.estado) {
-          404 => 'El código de activación no existe. Revisa que esté completo.',
-          410 => 'El código venció o ya se usó. Contacta al laboratorio.',
-          _ => error.mensaje,
-        };
-      });
-    }
+    final usuario = await _modelo.activar(
+      _codigo.text,
+      _usuario.text,
+      _contrasena.text,
+    );
+    if (mounted && usuario != null) Navigator.of(context).pop(usuario);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _modelo,
+    builder: (context, _) => _contenido(),
+  );
+
+  Widget _contenido() => Scaffold(
     appBar: AppBar(title: const Text('Enlace de cuenta')),
     body: SafeArea(
       child: Form(
@@ -64,7 +58,7 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _codigo,
-              enabled: !_guardando,
+              enabled: !_modelo.guardando,
               autocorrect: false,
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
@@ -77,7 +71,7 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
             ),
             TextFormField(
               controller: _usuario,
-              enabled: !_guardando,
+              enabled: !_modelo.guardando,
               autocorrect: false,
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Usuario'),
@@ -89,7 +83,7 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
             ),
             TextFormField(
               controller: _contrasena,
-              enabled: !_guardando,
+              enabled: !_modelo.guardando,
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
@@ -107,11 +101,11 @@ class _EnlaceCuentaPageState extends State<EnlaceCuentaPage> {
                   : null,
             ),
             const SizedBox(height: 16),
-            if (_error != null)
-              Semantics(liveRegion: true, child: Text(_error!)),
+            if (_modelo.error != null)
+              Semantics(liveRegion: true, child: Text(_modelo.error!)),
             FilledButton(
-              onPressed: _guardando ? null : _activar,
-              child: Text(_guardando ? 'Activando…' : 'Activar cuenta'),
+              onPressed: _modelo.guardando ? null : _activar,
+              child: Text(_modelo.guardando ? 'Activando…' : 'Activar cuenta'),
             ),
           ],
         ),

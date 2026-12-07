@@ -1,12 +1,11 @@
-import 'dart:async';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/notifications/push_notification_service.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/firebase_options.dart';
+
+import 'avisos_push_view_model.dart';
 
 class NotificacionesPage extends StatelessWidget {
   const NotificacionesPage({
@@ -164,81 +163,42 @@ class _AvisosPush extends StatefulWidget {
 }
 
 class _AvisosPushState extends State<_AvisosPush> {
-  final _push = PushNotificationService.instance;
-  RemoteMessage? _mensajeInicial;
-  StreamSubscription<String>? _registro;
-  bool _solicitando = false;
-  bool _activados = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _mensajeInicial = _push.takeInitialMessage();
-    _registro = _push.registrations.listen((fid) {
-      if (_activados && !_solicitando) unawaited(_renovar(fid));
-    });
-    if (_push.optedIn) unawaited(_activar(solicitarPermiso: false));
-  }
+  late final _modelo = AvisosPushViewModel(widget.registrar);
 
   @override
   void dispose() {
-    unawaited(_registro?.cancel());
+    _modelo.dispose();
     super.dispose();
   }
 
-  Future<void> _renovar(String fid) async {
-    try {
-      await widget.registrar(fid);
-    } catch (_) {
-      if (mounted) setState(() => _activados = false);
-    }
-  }
-
-  Future<void> _activar({required bool solicitarPermiso}) async {
-    setState(() => _solicitando = true);
-    try {
-      final fid = await _push.register(requestPermission: solicitarPermiso);
-      if (!mounted) return;
-      if (fid != null) {
-        await widget.registrar(fid);
-        if (solicitarPermiso) await _push.rememberOptIn();
-        if (mounted) setState(() => _activados = true);
-        return;
-      }
-      if (!solicitarPermiso) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No se activaron los avisos. Revisa los permisos de la app.',
-          ),
-        ),
-      );
-    } catch (_) {
-      if (!mounted || !solicitarPermiso) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudieron activar los avisos.')),
-      );
-    } finally {
-      if (mounted) setState(() => _solicitando = false);
-    }
+  Future<void> _activar() async {
+    final mensaje = await _modelo.activar(solicitarPermiso: true);
+    if (!mounted || mensaje == null) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _modelo,
+    builder: (context, _) => _contenido(),
+  );
+
+  Widget _contenido() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       OutlinedButton.icon(
-        onPressed: _solicitando || _activados
-            ? null
-            : () => _activar(solicitarPermiso: true),
+        onPressed: _modelo.solicitando || _modelo.activados ? null : _activar,
         icon: const Icon(Icons.notifications_outlined),
         label: Text(
-          _activados ? 'Notificaciones activadas' : 'Activar notificaciones',
+          _modelo.activados
+              ? 'Notificaciones activadas'
+              : 'Activar notificaciones',
         ),
       ),
       StreamBuilder<RemoteMessage>(
-        stream: _push.messages,
-        initialData: _mensajeInicial,
+        stream: _modelo.mensajes,
+        initialData: _modelo.mensajeInicial,
         builder: (context, snapshot) => snapshot.hasData
             ? const Text(
                 'Recibiste un aviso. Actualiza tus resultados para consultar novedades.',

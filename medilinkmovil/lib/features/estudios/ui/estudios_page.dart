@@ -5,8 +5,9 @@ import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
 
+import 'estudios_view_model.dart';
+
 /// Lista de estudios del paciente con búsqueda y filtro por estado.
-/// Conserva estos valores en su State y recibe la navegación desde PacienteShell.
 class EstudiosPage extends StatefulWidget {
   const EstudiosPage({
     super.key,
@@ -25,38 +26,34 @@ class EstudiosPage extends StatefulWidget {
 }
 
 class _EstudiosPageState extends State<EstudiosPage> {
-  // Mantiene el texto del buscador; null en _filtro incluye todos los estados.
   final _busqueda = TextEditingController();
-  EstadoEstudio? _filtro;
-  @override
-  void initState() {
-    super.initState();
-    // Aplica el filtro que PacienteShell recibió del botón de Inicio.
-    _filtro = widget.filtroInicial;
-  }
+  late final _modelo = EstudiosViewModel(filtroInicial: widget.filtroInicial);
 
   @override
   void dispose() {
-    // Libera los recursos del campo de texto al destruir esta pantalla.
     _busqueda.dispose();
+    _modelo.dispose();
     super.dispose();
   }
 
-  // Restablece la consulta completa desde el mensaje de lista vacía.
-  void _limpiar() => setState(() {
-    _filtro = null;
+  void _borrarBusqueda() {
     _busqueda.clear();
-  });
+    _modelo.buscar('');
+  }
+
+  void _limpiar() {
+    _borrarBusqueda();
+    _modelo.filtrar(null);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    // Combina paciente, estado y texto sobre los estudios cargados en memoria.
-    // El repositorio normaliza mayúsculas y acentos para comparar la búsqueda.
-    final visibles = widget.repositorio.listar(
-      pacienteId: widget.paciente.id,
-      estado: _filtro,
-      consulta: _busqueda.text,
-    );
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _modelo,
+    builder: (context, _) => _contenido(),
+  );
+
+  Widget _contenido() {
+    final visibles = _modelo.visibles(widget.repositorio, widget.paciente.id);
     return PaginaPaciente(
       children: [
         const EncabezadoPaciente(
@@ -67,8 +64,7 @@ class _EstudiosPageState extends State<EstudiosPage> {
         TextField(
           key: const Key('buscar-estudios'),
           controller: _busqueda,
-          // Cada cambio vuelve a ejecutar build y recalcula la lista visible.
-          onChanged: (_) => setState(() {}),
+          onChanged: _modelo.buscar,
           decoration: InputDecoration(
             labelText: widget.paciente.esDemo
                 ? 'Buscar estudio, folio o médico'
@@ -79,7 +75,7 @@ class _EstudiosPageState extends State<EstudiosPage> {
                 : IconButton(
                     tooltip: 'Limpiar búsqueda',
                     // La cruz borra el texto y conserva el filtro de estado.
-                    onPressed: () => setState(() => _busqueda.clear()),
+                    onPressed: _borrarBusqueda,
                     icon: const Icon(Icons.close),
                   ),
             filled: true,
@@ -142,20 +138,21 @@ class _EstudiosPageState extends State<EstudiosPage> {
   }
 
   // Cada chip cuenta todos los estudios de su estado, sin aplicar el buscador.
-  // Al elegirlo, setState actualiza el filtro y reconstruye la lista.
   Widget _chip(String etiqueta, EstadoEstudio? estado) {
-    final cantidad = widget.repositorio
-        .listar(pacienteId: widget.paciente.id, estado: estado)
-        .length;
+    final cantidad = _modelo.cantidad(
+      widget.repositorio,
+      widget.paciente.id,
+      estado,
+    );
     return ChoiceChip(
       label: Text('$etiqueta $cantidad'),
-      selected: _filtro == estado,
-      onSelected: (_) => setState(() => _filtro = estado),
+      selected: _modelo.filtro == estado,
+      onSelected: (_) => _modelo.filtrar(estado),
       showCheckmark: false,
       selectedColor: medilinkInk,
       backgroundColor: Colors.white,
       labelStyle: TextStyle(
-        color: _filtro == estado ? Colors.white : medilinkInk,
+        color: _modelo.filtro == estado ? Colors.white : medilinkInk,
         fontSize: 14,
       ),
       side: const BorderSide(color: medilinkBorde),

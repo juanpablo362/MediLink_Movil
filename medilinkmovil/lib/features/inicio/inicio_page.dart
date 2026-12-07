@@ -1,23 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
+
+import 'inicio_view_model.dart';
 
 /// Resumen de los estudios del paciente. Recibe los datos cargados por la sesión
 /// y delega la navegación a PacienteShell mediante funciones de retorno.
 class InicioPage extends StatelessWidget {
   const InicioPage({
     super.key,
-    required this.paciente,
-    required this.repositorio,
+    required this.modelo,
     required this.onEstudios,
     required this.onDetalle,
     required this.onAyuda,
   });
-  final Paciente paciente;
-  final EstudiosRepositorio repositorio;
+  final InicioViewModel modelo;
   // Un estado abre Estudios con ese filtro; null corresponde a «Ver todos».
   final ValueChanged<EstadoEstudio?> onEstudios;
   // PacienteShell abre el detalle del estudio o la pantalla de ayuda.
@@ -26,23 +24,13 @@ class InicioPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Consulta los datos en memoria del paciente actual y los separa por estado.
-    // La carga inicial y las actualizaciones desde la API las coordina la sesión.
-    final disponibles = repositorio.listar(
-      pacienteId: paciente.id,
-      estado: EstadoEstudio.lista,
-    );
-    // La integración actual con la API carga únicamente resultados liberados.
-    // Los datos de demostración también incluyen estudios en proceso.
-    final pendientes = repositorio.listar(
-      pacienteId: paciente.id,
-      estado: EstadoEstudio.enProceso,
-    );
+    final disponibles = modelo.disponibles;
+    final pendientes = modelo.pendientes;
     return PaginaPaciente(
       children: [
         EncabezadoPaciente(
           // Usa la primera palabra del nombre para personalizar el saludo.
-          titulo: 'Hola, ${paciente.nombre.trim().split(RegExp(r'\s+')).first}',
+          titulo: 'Hola, ${modelo.nombre}',
           descripcion: 'Tu información, más cerca de ti.',
         ),
         Row(
@@ -204,7 +192,7 @@ class InicioPage extends StatelessWidget {
           ),
         ),
         // Identifica el contenido ficticio cuando se utiliza una sesión demo.
-        NotaDemo(visible: paciente.esDemo),
+        NotaDemo(visible: modelo.esDemo),
       ],
     );
   }

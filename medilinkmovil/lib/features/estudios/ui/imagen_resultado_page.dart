@@ -1,13 +1,12 @@
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-import 'package:medilinkmovil/features/estudios/data/dicom_archivo.dart';
 
-Uint8List _pintar(({DicomArchivo archivo, int frame, bool invertir}) entrada) =>
-    entrada.archivo.png(entrada.frame, invertir: entrada.invertir);
+import 'imagen_resultado_view_model.dart';
 
 class ImagenResultadoPage extends StatefulWidget {
   const ImagenResultadoPage({
@@ -23,13 +22,9 @@ class ImagenResultadoPage extends StatefulWidget {
 
 class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
   final _transformacion = TransformationController();
-  late Adjunto _adjunto = widget.estudio.imagenes.first;
-  late Future<Uint8List> _original;
-  Future<Uint8List>? _imagen;
-  DicomArchivo? _dicom;
-  String? _error;
-  bool _cargando = true, _exportando = false, _invertido = false;
-  int _frame = 0, _seleccionFrame = 0, _peticion = 0;
+  late final _modelo = ImagenResultadoViewModel(widget.estudio, widget.sesion);
+  bool _exportando = false;
+
   @override
   void initState() {
     super.initState();
@@ -38,68 +33,27 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
 
   @override
   void dispose() {
-    _peticion++;
+    _modelo.dispose();
     _transformacion.dispose();
     super.dispose();
   }
 
-  Future<void> _cargar() async {
-    final peticion = ++_peticion;
-    setState(() {
-      _cargando = true;
-      _error = null;
-      _dicom = null;
-      _imagen = null;
-      _frame = 0;
-      _seleccionFrame = 0;
-      _invertido = false;
-      _transformacion.value = Matrix4.identity();
-    });
-    _original = widget.sesion.archivo(widget.estudio, _adjunto);
-    try {
-      final bytes = await _original;
-      if (!mounted || peticion != _peticion) return;
-      final dicom = DicomArchivo.leer(bytes);
-      setState(() {
-        _dicom = dicom;
-        _cargando = false;
-        _renderizar();
-      });
-    } catch (e) {
-      if (mounted && peticion == _peticion) {
-        setState(() {
-          _cargando = false;
-          _error = e is ErrorApi
-              ? e.mensaje
-              : e is DicomNoCompatible
-              ? e.mensaje
-              : 'No pudimos abrir la imagen. Vuelve a intentar.';
-        });
-      }
-    }
-  }
-
-  void _renderizar() {
-    if (_dicom != null) {
-      _imagen = compute(_pintar, (
-        archivo: _dicom!,
-        frame: _frame,
-        invertir: _invertido,
-      ));
-    }
+  void _cargar({Adjunto? adjunto}) {
+    _transformacion.value = Matrix4.identity();
+    _modelo.cargar(adjunto: adjunto);
   }
 
   Future<void> _guardar() async {
     if (_exportando) return;
     setState(() => _exportando = true);
     try {
-      final bytes = await _original;
+      final bytes = await _modelo.original;
       if (!mounted || !widget.sesion.activa) return;
       final render = context.findRenderObject() as RenderBox?;
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(bytes, mimeType: 'application/dicom')],
-          fileNameOverrides: [_adjunto.nombreSeguro],
+          fileNameOverrides: [_modelo.adjunto.nombreSeguro],
           sharePositionOrigin: render == null
               ? null
               : render.localToGlobal(Offset.zero) & render.size,
@@ -123,7 +77,12 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _modelo,
+    builder: (context, _) => _contenido(context),
+  );
+
+  Widget _contenido(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF101C1D),
     appBar: AppBar(
       title: const Text('Imágenes del estudio'),
@@ -144,7 +103,7 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: DropdownButton<Adjunto>(
-                value: _adjunto,
+                value: _modelo.adjunto,
                 isExpanded: true,
                 dropdownColor: const Color(0xFF18282A),
                 style: const TextStyle(color: Colors.white),
@@ -152,8 +111,7 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
                     ? null
                     : (a) {
                         if (a != null) {
-                          _adjunto = a;
-                          _cargar();
+                          _cargar(adjunto: a);
                         }
                       },
                 items: widget.estudio.imagenes
@@ -170,16 +128,16 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
               ),
             ),
           Expanded(
-            child: _cargando
+            child: _modelo.cargando
                 ? const Center(
                     child: CircularProgressIndicator(
                       semanticsLabel: 'Descargando imagen',
                     ),
                   )
-                : _error != null
-                ? _fallo(_error!)
+                : _modelo.error != null
+                ? _fallo(_modelo.error!)
                 : FutureBuilder<Uint8List>(
-                    future: _imagen,
+                    future: _modelo.imagen,
                     builder: (_, s) {
                       if (s.hasError) {
                         return _fallo(
@@ -205,7 +163,7 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
                               gaplessPlayback: false,
                               fit: BoxFit.contain,
                               semanticLabel:
-                                  'Corte ${_frame + 1} del estudio ${widget.estudio.nombre}',
+                                  'Corte ${_modelo.frame + 1} del estudio ${widget.estudio.nombre}',
                             ),
                           ),
                         ),
@@ -213,26 +171,23 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
                     },
                   ),
           ),
-          if (_dicom != null) ...[
+          if (_modelo.dicom != null) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'Corte ${_frame + 1} de ${_dicom!.frames}',
+                      'Corte ${_modelo.frame + 1} de ${_modelo.dicom!.frames}',
                       style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Invertir imagen',
-                    onPressed: () => setState(() {
-                      _invertido = !_invertido;
-                      _renderizar();
-                    }),
+                    onPressed: _modelo.invertir,
                     icon: Icon(
                       Icons.contrast,
-                      color: _invertido
+                      color: _modelo.invertido
                           ? const Color(0xFFFFC7B0)
                           : Colors.white,
                     ),
@@ -248,23 +203,20 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
                 ],
               ),
             ),
-            if (_dicom!.frames > 1)
+            if (_modelo.dicom!.frames > 1)
               Slider(
-                value: _seleccionFrame.toDouble(),
-                max: (_dicom!.frames - 1).toDouble(),
-                divisions: _dicom!.frames - 1,
+                value: _modelo.seleccionFrame.toDouble(),
+                max: (_modelo.dicom!.frames - 1).toDouble(),
+                divisions: _modelo.dicom!.frames - 1,
                 semanticFormatterCallback: (v) =>
-                    'Corte ${v.round() + 1} de ${_dicom!.frames}',
-                onChanged: (v) => setState(() => _seleccionFrame = v.round()),
-                onChangeEnd: (_) => setState(() {
-                  _frame = _seleccionFrame;
-                  _renderizar();
-                }),
+                    'Corte ${v.round() + 1} de ${_modelo.dicom!.frames}',
+                onChanged: (v) => _modelo.seleccionarFrame(v.round()),
+                onChangeEnd: (_) => _modelo.confirmarFrame(),
               ),
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
-                'DICOM · ${_dicom!.columnas} × ${_dicom!.filas} · Vista de consulta',
+                'DICOM · ${_modelo.dicom!.columnas} × ${_modelo.dicom!.filas} · Vista de consulta',
                 style: const TextStyle(color: Color(0xFFB4C8BF), fontSize: 14),
               ),
             ),
@@ -276,7 +228,7 @@ class _ImagenResultadoPageState extends State<ImagenResultadoPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: FilledButton.icon(
-          onPressed: _cargando || _exportando ? null : _guardar,
+          onPressed: _modelo.cargando || _exportando ? null : _guardar,
           icon: const Icon(Icons.save_alt),
           label: Text(
             _exportando

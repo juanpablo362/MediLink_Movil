@@ -9,6 +9,7 @@ import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
 import 'package:medilinkmovil/features/estudios/ui/estudios_page.dart';
 import 'package:medilinkmovil/features/estudios/ui/estudio_detalle_page.dart';
 import 'package:medilinkmovil/features/inicio/inicio_page.dart';
+import 'package:medilinkmovil/features/inicio/inicio_view_model.dart';
 import 'package:medilinkmovil/features/notificaciones/notificaciones_page.dart';
 
 class PacienteShell extends StatefulWidget {
@@ -122,8 +123,7 @@ class _PacienteShellState extends State<PacienteShell> {
                 index: _indice,
                 children: [
                   InicioPage(
-                    paciente: paciente,
-                    repositorio: widget.repositorio,
+                    modelo: InicioViewModel(paciente, widget.repositorio),
                     onEstudios: _verEstudios,
                     onDetalle: _detalle,
                     onAyuda: _ayuda,
