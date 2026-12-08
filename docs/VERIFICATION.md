@@ -68,4 +68,4 @@ flutter test --no-pub --reporter expanded
 flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run --dart-define=API_BASE_URL=https://localhost:5443/api/v1
 ```
 
-Para repetir la comprobación de navegador, sirve `build/web`, abre Edge a 430 × 850 px y proporciona una cuenta o un código ficticio del ambiente de pruebas. Comprueba las solicitudes de activación, login, resultados y archivo en la pestaña Red. Para registrar la entrega de Firebase se requiere Android con servicios de Google Play y el proyecto Firebase de pruebas. [Configuración del cliente y de la API](docs/INTEGRACION_API.md).
+Para repetir la comprobación de navegador, sirve `build/web`, abre Edge a 430 × 850 px y proporciona una cuenta o un código ficticio del ambiente de pruebas. Comprueba las solicitudes de activación, login, resultados y archivo en la pestaña Red. Para registrar la entrega de Firebase se requiere Android con servicios de Google Play y el proyecto Firebase de pruebas. [Configuración del cliente y de la API](INTEGRACION_API.md).
