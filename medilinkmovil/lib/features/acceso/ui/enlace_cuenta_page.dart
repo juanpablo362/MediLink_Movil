@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
-
-import 'enlace_cuenta_view_model.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/features/acceso/view_models/enlace_cuenta_view_model.dart';
 
 class EnlaceCuentaPage extends StatefulWidget {
   const EnlaceCuentaPage({super.key, required this.api});

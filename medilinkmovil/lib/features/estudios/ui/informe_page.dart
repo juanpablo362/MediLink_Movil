@@ -7,8 +7,7 @@ import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-
-import 'informe_view_model.dart';
+import 'package:medilinkmovil/features/estudios/view_models/informe_view_model.dart';
 
 class InformePage extends StatefulWidget {
   const InformePage({

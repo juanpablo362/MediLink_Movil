@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
-
-import 'enlace_view_model.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/icono_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/superficie.dart';
+import 'package:medilinkmovil/features/acceso/view_models/enlace_view_model.dart';
 
 class EnlacePage extends StatefulWidget {
   const EnlacePage({super.key, required this.sesion});

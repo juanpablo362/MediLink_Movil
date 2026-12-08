@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/features/acceso/acceso_page.dart';
-import 'package:medilinkmovil/features/shell/paciente_shell.dart';
+import 'package:medilinkmovil/features/acceso/ui/acceso_page.dart';
+import 'package:medilinkmovil/features/shell/ui/paciente_shell.dart';
 
 class MedilinkApp extends StatefulWidget {
   const MedilinkApp({super.key, this.sesion});

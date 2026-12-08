@@ -5,8 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-
-import 'imagen_resultado_view_model.dart';
+import 'package:medilinkmovil/features/estudios/view_models/imagen_resultado_view_model.dart';
 
 class ImagenResultadoPage extends StatefulWidget {
   const ImagenResultadoPage({

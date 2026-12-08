@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/superficie.dart';
 
 class CuentaPage extends StatelessWidget {
   const CuentaPage({

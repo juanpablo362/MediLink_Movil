@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/estado_vacio.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/features/estudios/ui/widgets/tarjeta_estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
-
-import 'estudios_view_model.dart';
+import 'package:medilinkmovil/features/estudios/view_models/estudios_view_model.dart';
 
 /// Lista de estudios del paciente con búsqueda y filtro por estado.
 class EstudiosPage extends StatefulWidget {

@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:medilinkmovil/core/api/resultados_api.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/icono_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/superficie.dart';
 
 class AyudaPage extends StatelessWidget {
   const AyudaPage({super.key, this.contacto, this.esDemo = true});

@@ -1,11 +1,14 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/estado_vacio.dart';
+import 'package:medilinkmovil/core/ui/widgets/icono_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/firebase_options.dart';
-
-import 'avisos_push_view_model.dart';
+import 'package:medilinkmovil/features/notificaciones/view_models/avisos_push_view_model.dart';
 
 class NotificacionesPage extends StatelessWidget {
   const NotificacionesPage({

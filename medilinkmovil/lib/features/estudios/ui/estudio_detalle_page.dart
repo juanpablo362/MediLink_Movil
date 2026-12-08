@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/paciente.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/superficie.dart';
+import 'package:medilinkmovil/features/estudios/ui/widgets/estado_pill.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/ui/informe_page.dart';
 import 'package:medilinkmovil/features/estudios/ui/imagen_demo_page.dart';
 import 'package:medilinkmovil/features/estudios/ui/imagen_resultado_page.dart';
-import 'package:medilinkmovil/features/inicio/inicio_page.dart';
+import 'package:medilinkmovil/features/inicio/ui/inicio_page.dart';
 
 class EstudioDetallePage extends StatelessWidget {
   const EstudioDetallePage({

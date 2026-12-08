@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_logo.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/features/cuenta/cuenta_page.dart';
-import 'package:medilinkmovil/features/ayuda/ayuda_page.dart';
+import 'package:medilinkmovil/features/cuenta/ui/cuenta_page.dart';
+import 'package:medilinkmovil/features/ayuda/ui/ayuda_page.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudios_repositorio.dart';
 import 'package:medilinkmovil/features/estudios/ui/estudios_page.dart';
 import 'package:medilinkmovil/features/estudios/ui/estudio_detalle_page.dart';
-import 'package:medilinkmovil/features/inicio/inicio_page.dart';
-import 'package:medilinkmovil/features/inicio/inicio_view_model.dart';
-import 'package:medilinkmovil/features/notificaciones/notificaciones_page.dart';
+import 'package:medilinkmovil/features/inicio/ui/inicio_page.dart';
+import 'package:medilinkmovil/features/inicio/view_models/inicio_view_model.dart';
+import 'package:medilinkmovil/features/notificaciones/ui/notificaciones_page.dart';
 
 class PacienteShell extends StatefulWidget {
   const PacienteShell({

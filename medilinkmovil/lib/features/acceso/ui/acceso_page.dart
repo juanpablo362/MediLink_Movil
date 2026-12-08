@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/session/sesion_controller.dart';
 import 'package:medilinkmovil/core/theme/medilink_logo.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/features/acceso/enlace_page.dart';
-import 'package:medilinkmovil/features/acceso/enlace_cuenta_page.dart';
+import 'package:medilinkmovil/features/acceso/ui/enlace_page.dart';
+import 'package:medilinkmovil/features/acceso/ui/enlace_cuenta_page.dart';
 
 class AccesoPage extends StatefulWidget {
   const AccesoPage({super.key, required this.sesion});

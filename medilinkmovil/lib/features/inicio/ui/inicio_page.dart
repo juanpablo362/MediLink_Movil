@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medilinkmovil/core/theme/medilink_theme.dart';
-import 'package:medilinkmovil/core/ui/paciente_widgets.dart';
+import 'package:medilinkmovil/core/ui/widgets/encabezado_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/estado_vacio.dart';
+import 'package:medilinkmovil/core/ui/widgets/icono_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/nota_demo.dart';
+import 'package:medilinkmovil/core/ui/widgets/pagina_paciente.dart';
+import 'package:medilinkmovil/core/ui/widgets/superficie.dart';
+import 'package:medilinkmovil/features/estudios/ui/widgets/estado_pill.dart';
+import 'package:medilinkmovil/features/estudios/ui/widgets/tarjeta_estudio.dart';
 import 'package:medilinkmovil/features/estudios/data/estudio.dart';
-
-import 'inicio_view_model.dart';
+import 'package:medilinkmovil/features/inicio/view_models/inicio_view_model.dart';
 
 /// Resumen de los estudios del paciente. Recibe los datos cargados por la sesión
 /// y delega la navegación a PacienteShell mediante funciones de retorno.

@@ -9,7 +9,7 @@ flutter pub get
 flutter run
 ```
 
-Para consultar datos reales, configura la API y pega el enlace personal del laboratorio en **Abrir con enlace**:
+Para consultar datos reales~~~~, configura la API y pega el enlace personal del laboratorio en **Abrir con enlace**:
 
 ```powershell
 flutter run --dart-define=API_BASE_URL=https://tu-servidor/api/v1
