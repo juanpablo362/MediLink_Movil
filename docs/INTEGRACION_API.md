@@ -1,6 +1,6 @@
 # Integración del paciente con la API
 
-Fecha: 3 de diciembre de 2026. Rama: `feat/prototipo`.
+Integración iniciada el 3 de diciembre de 2026. Alcance actual en develop.
 
 Se conectan las pantallas de enlace, cuenta, estudios, detalle, PDF e imagen al contrato existente de `MediLink.Api`. Esta integración es de consulta: no cambia la API ni el flujo del personal del laboratorio.
 
@@ -49,10 +49,13 @@ CORS solo afecta al destino web. PDF.js, utilizado por `printing` para la vista 
 
 ## Acceso y contrato
 
-El paciente utiliza el enlace emitido por el laboratorio. `/auth/login` corresponde al personal y médicos, por lo que el formulario de usuario y contraseña sigue identificado como demostración.
+El paciente puede abrir un enlace emitido por el laboratorio o activar e iniciar sesión con su cuenta. La demostración usa identidades ficticias y funciona sin la API.
 
 | Pantalla | Operación bajo `/api/v1` | Datos utilizados |
 |---|---|---|
+| Activación y acceso por cuenta | `POST /cuentas-paciente/activar` y `POST /auth/login` con tipo paciente | Código de activación, usuario, contraseña y sesión JWT |
+| Estudios y archivos de cuenta | `GET /resultados/cuenta` y `GET /resultados/cuenta/archivos/{adjuntoId}` | Resultados autorizados con JWT y estudios pendientes en la consulta de cuenta |
+| Avisos | `PUT /cuentas-paciente/dispositivo-push` | Identificador FCM de la instalación autorizada |
 | Enlace | `GET /resultados/{token}` | Nombre, vencimiento y órdenes autorizadas |
 | Cuenta y ayuda | `GET /resultados/contacto` y respuesta del enlace | Nombre del paciente, vigencia y contacto del laboratorio |
 | Estudios y detalle | Respuesta de `GET /resultados/{token}` | Folio, fecha de entrega, clave/nombre del estudio y adjuntos |
@@ -60,7 +63,11 @@ El paciente utiliza el enlace emitido por el laboratorio. `/auth/login` correspo
 
 El laboratorio genera el enlace desde su flujo existente, con resultados adjuntos y la orden cerrada. La app acepta el token de 43 caracteres base64url, la URL `/r/<token>`, `/#/r/<token>` y la URL de consulta `/api/v1/resultados/<token>`. El origen del enlace pegado no cambia el servidor configurado: solo se extrae el token. No se siguen redirecciones de descarga.
 
-El contrato devuelve únicamente órdenes cerradas dentro del alcance del enlace, que puede limitarse a una orden. No es un expediente completo ni una lista de estudios pendientes. No entrega ID público del paciente, fecha de nacimiento, correo o teléfono del paciente, médico ni fecha de registro; la interfaz omite esos campos. La cuenta es de consulta, sin edición de perfil. Los avisos reales no muestran notificaciones inventadas; FCM sigue pendiente.
+El contrato devuelve únicamente órdenes cerradas dentro del alcance del enlace, que puede limitarse a una orden. No es un expediente completo ni una lista de estudios pendientes. No entrega ID público del paciente, fecha de nacimiento, correo o teléfono del paciente, médico ni fecha de registro; la interfaz omite esos campos. La cuenta es de consulta, sin edición de perfil. En una sesión real de paciente, los avisos dependen de Firebase y del permiso del dispositivo.
+
+## Firebase para Android
+
+Para probar avisos reales, el responsable de Firebase verifica que el identificador de paquete y las opciones Android de lib/firebase_options.dart correspondan al proyecto de evaluación que usa la API. Compila con la configuración del cliente de pruebas mediante --dart-define=FIREBASE_API_KEY o un archivo local pasado a --dart-define-from-file. Usa firebase-secrets.example.json como referencia y conserva el archivo local fuera de Git. La credencial del servidor de Firebase se configura solo en la API. Si el cliente se compila sin configuración de Firebase, permite verificar el resto de la aplicación. Consulta la [guía de permisos](DISTRIBUCION_ANDROID.md).
 
 ## Sesión y errores
 

@@ -130,3 +130,20 @@ La experiencia móvil independiente en Flutter y las notificaciones push están 
 ## 9. Uso de los documentos
 
 Antes de desarrollar, leer `PROJECT_CONTEXT.md`, revisar las decisiones pendientes de `CURRENT_TASK.md` y seguir las tareas y verificaciones de `IMPLEMENTATION_PLAN.md`. Ante un conflicto, las reglas de seguridad e integridad aquí establecidas prevalecen sobre decisiones de interfaz; cualquier modificación de alcance debe registrarse y aprobarse por el equipo.
+
+## 10. Contexto del incremento móvil
+
+El cliente Flutter amplía la consulta de resultados del paciente. La aplicación web del laboratorio crea las órdenes y publica los resultados. La API autentica a la cuenta del paciente o valida un enlace y aplica permisos por recurso. La app muestra estudios autorizados, descarga los adjuntos originales y utiliza Firebase Cloud Messaging para los avisos de la cuenta del paciente cuando la instalación está autorizada.
+
+### Decisiones adoptadas en la implementación móvil
+
+- Android es el destino de evaluación de este incremento. El modo web se utiliza para comprobaciones complementarias. Release usa una API configurada al compilar y HTTPS.
+- La sesión y los resultados se mantienen en memoria. La API decide qué estudios y archivos puede consultar cada paciente. Las evidencias se generan con datos ficticios.
+- Los avisos son opcionales. La decisión del usuario sobre las notificaciones no condiciona el acceso a sus resultados. El aviso no debe incluir datos clínicos.
+- Los PDF y DICOM se obtienen de la API. La visualización DICOM está limitada a los formatos que admite el cliente. Para formatos incompatibles se ofrece el archivo original dentro de los límites de descarga.
+
+### Pendientes y límites
+
+Confirmar la modalidad de distribución, la instalación y el arranque del APK final en Android y la entrega real de Firebase con el permiso concedido y denegado. La publicación en tiendas, la distribución iOS, la consulta offline de expedientes y el uso diagnóstico del visor quedan fuera del incremento de evaluación actual. La documentación histórica de Web API y PWA se conserva en las secciones anteriores.
+
+Ver [alcance móvil](CURRENT_TASK.md#11-especificación-del-incremento-móvil), [plan de implementación móvil](IMPLEMENTATION_PLAN.md#9-plan-del-incremento-móvil) y [reglas de distribución y permisos](DISTRIBUCION_ANDROID.md).

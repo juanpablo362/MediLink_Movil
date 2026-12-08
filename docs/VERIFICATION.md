@@ -69,3 +69,22 @@ flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run --
 ```
 
 Para repetir la comprobación de navegador, sirve `build/web`, abre Edge a 430 × 850 px y proporciona una cuenta o un código ficticio del ambiente de pruebas. Comprueba las solicitudes de activación, login, resultados y archivo en la pestaña Red. Para registrar la entrega de Firebase se requiere Android con servicios de Google Play y el proyecto Firebase de pruebas. [Configuración del cliente y de la API](INTEGRACION_API.md).
+
+## Revalidación del 8 de diciembre de 2026
+
+**Revisión móvil:** [d0c1bee](https://github.com/juanpablo362/MediLink_Movil/commit/d0c1bee468def2e35cee8b74afc39b4ff2e5b24e).
+
+| Caso | Resultado esperado | Resultado obtenido | Evidencia y seguimiento |
+| --- | --- | --- | --- |
+| R01. Análisis estático de la revisión móvil | Completar el análisis sin hallazgos | Aprobado | `dart analyze` devolvió `No issues found!` |
+| R02. Regresión de Flutter | Mantener aprobadas las pruebas de acceso, sesión, estudios, descarga y widgets | Aprobado, 42 de 42 | `flutter test --no-pub --reporter expanded` finalizó con `+42: All tests passed!` |
+
+El informe del 7 de diciembre conserva el detalle y los resultados de su revisión original. Sus archivos históricos de evidencia se citan tal como quedaron registrados; su ubicación debe revisarse antes de adjuntarlos a la entrega.
+| R03. Disponibilidad de la API de Azure | Respuesta HTTPS 200 en /health/ready | Aprobado, HTTP 200 desde el equipo de verificación | Confirma disponibilidad del servicio durante la prueba. El recorrido con cuenta ficticia sigue en P03 |
+| R04. Instalar y abrir el APK de evaluación | Instalar el APK Release, abrir el acceso y navegar a la pantalla por enlace | Aprobado en Medium_Phone, API 37. ADB reportó instalación exitosa y arranque en frío. Se abrió la pantalla de acceso por enlace | Archivo y hash en la [guía de distribución](DISTRIBUCION_ANDROID.md). Capturas Android - MediLink abierto.png y Android - acceso por enlace.png en el paquete local del entregable 6 |
+| R05. Distribuir el APK y verificar el acceso del evaluador | Obtener el APK por el canal aprobado y comprobar que coincide la huella | Pendiente de confirmar el canal acordado | APK y SHA256.txt preparados en el paquete local |
+| R06. Conceder o denegar notificaciones con Firebase | Recibir un aviso genérico al conceder y conservar la consulta al denegar | Pendiente en Android con Firebase de pruebas | Esta compilación no habilita FCM. Véase P02 y la [guía de permisos](DISTRIBUCION_ANDROID.md) |
+
+**Incidencia I05.** El emulador mostró un aviso de System UI sin respuesta durante la primera captura. Al elegir Wait, la pantalla de MediLink quedó disponible y se comprobó la navegación por enlace. Se conserva la captura del aviso junto con las de la repetición.
+
+**Seguimiento de P01.** Quedó comprobada la instalación y el arranque de Release. Siguen pendientes el recorrido Android con cuenta ficticia y API real, la pérdida de conectividad, la exportación, Debug y los permisos con Firebase de pruebas.

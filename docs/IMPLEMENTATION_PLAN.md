@@ -132,3 +132,17 @@ El equipo marca INC-01 como **terminado** solo si:
 - El equipo validó que no se incluyeron funcionalidades fuera de alcance por accidente.
 
 **Resultado actual del documento:** plan listo para revisión; ninguna tarea o prueba se marca como ejecutada sin evidencia.
+
+## 9. Plan del incremento móvil
+
+1. **Desarrollo móvil.** Mantener las pantallas y sus ViewModels, comprobar acceso por enlace y cuenta, estados de carga y error, consulta y exportación. Validar MOV-02 a MOV-05 con datos ficticios.
+2. **Responsable de integración.** Verificar que la API HTTPS responde, preparar cuentas ficticias y resultados de prueba y configurar Firebase de evaluación con el personal autorizado. Revisar la autorización de archivos y dejar la configuración real fuera del repositorio.
+3. **Responsable de compilación.** Generar el APK desde una revisión identificada de develop. Registrar versión, firma y SHA-256. Usar [la guía Android](DISTRIBUCION_ANDROID.md) para preparar el archivo según la modalidad acordada.
+4. **Responsable de pruebas.** Instalar el APK en Android y comprobar arranque, flujo principal, desconexión, exportación y notificaciones concedidas y denegadas. Registrar esperado, obtenido, evidencia e incidencia en [VERIFICATION.md](VERIFICATION.md).
+5. **Responsable de entrega.** Entregar el APK al evaluador por el canal aprobado, verificar el acceso y conservar evidencia de la entrega junto con la versión y huella. Cerrar MOV-01, MOV-06 y MOV-07 solo con sus evidencias.
+
+### Mantenimiento del contexto durante el desarrollo
+
+Antes de implementar, el responsable del cambio revisa los tres archivos de contexto. Si cambia una regla, restricción, integración o decisión, actualiza PROJECT_CONTEXT.md con el estado y la razón. Si cambia el alcance o el comportamiento aceptado, actualiza CURRENT_TASK.md y sus criterios. Si cambia la secuencia, dependencia, prueba o evidencia, actualiza este plan. Los cambios documentales se revisan en la misma solicitud de cambios que el código. El revisor comprueba enlaces, criterios y decisiones pendientes. Al cerrar el incremento, el responsable de pruebas registra el resultado observado y enlaza la revisión en VERIFICATION.md.
+
+Para trabajar con agentes de IA, se indican los tres archivos al iniciar la tarea. El agente consulta los límites y criterios vigentes, señala diferencias con el código y registra las decisiones propuestas para revisión del equipo.

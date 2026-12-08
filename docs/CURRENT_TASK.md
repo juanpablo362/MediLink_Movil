@@ -121,3 +121,23 @@ Este alcance **concreta**, sin sustituir, la prioridad del primer incremento ind
 El incremento se considera terminado solo cuando: (1) los CA-01 a CA-12 se ejecutan y cuentan con evidencia; (2) no hay defectos críticos abiertos de seguridad, pérdida de datos o duplicación; (3) el código y las configuraciones necesarias están documentados; (4) no hay secretos en el repositorio; (5) se demuestra el recorrido completo; y (6) las decisiones originalmente pendientes afectadas por el incremento constan como resueltas y aprobadas.
 
 **Estado actual:** especificación preparada; implementación y aprobación aún no verificadas.
+
+## 11. Especificación del incremento móvil
+
+**Objetivo.** Entregar una versión Android de MediLink Móvil para que un paciente pueda activar su cuenta o abrir un enlace emitido por el laboratorio, consultar los estudios autorizados y abrir sus archivos.
+
+**Incluye.** Activación y acceso de paciente, consulta por enlace o cuenta, historial y detalle, apertura o exportación de PDF y DICOM, desconexión y reintento, notificaciones opcionales y guía de instalación y permisos. La revisión web/PWA de las secciones anteriores corresponde al alcance general del proyecto.
+
+**Fuera de alcance.** Crear órdenes desde el cliente del paciente, editar expedientes, almacenar expedientes offline, validar el visor para diagnóstico y publicar para iOS. La publicación en tienda requiere una decisión de distribución y firma independiente.
+
+### Criterios de aceptación móvil
+
+1. **MOV-01.** Un Android compatible instala el artefacto de la entrega y abre la pantalla de acceso. Registrar la versión, huella SHA-256, dispositivo, versión de Android y evidencia del arranque.
+2. **MOV-02.** Una cuenta ficticia se activa e inicia sesión. Un código vencido, reutilizado o inválido recibe un error. Tras salir, la sesión anterior deja de servir.
+3. **MOV-03.** Una cuenta o enlace válido solo ve sus estudios y archivos autorizados. El acceso a un resultado ajeno o revocado se rechaza.
+4. **MOV-04.** La app abre un PDF autorizado y permite exportar el original. Un DICOM incompatible muestra un mensaje y ofrece el original cuando está dentro del límite de descarga.
+5. **MOV-05.** Sin conexión, la consulta muestra un error recuperable y puede reintentarse al volver la red.
+6. **MOV-06.** En Android 13 o superior, con Firebase de pruebas configurado, conceder notificaciones permite vincular la instalación y recibir un aviso genérico. Si se deniega, la consulta permanece disponible y no se registra una instalación nueva desde ese intento.
+7. **MOV-07.** Un evaluador obtiene la misma versión por el canal acordado, comprueba la huella y puede seguir la guía de instalación sin acceso al entorno de desarrollo.
+
+El [informe de verificación](VERIFICATION.md) conserva los resultados obtenidos y las comprobaciones Android y de distribución pendientes.
