@@ -1,6 +1,34 @@
 # CURRENT_TASK.md — MediLink
 
-> Trabajo móvil del 03/12/2026: conectar enlace, cuenta, estudios, detalle y archivos originales con la API existente. Configuración, contrato y límites en [INTEGRACION_API.md](INTEGRACION_API.md). El acceso real es por enlace del laboratorio; la demostración permanece como recorrido explícito.
+## Tarea actual · Unidad 3
+
+**Actualizado el 8 de diciembre de 2026.** Cerrar la medición técnica del componente Android, validar su uso con participantes y usar los resultados para decidir el siguiente incremento.
+
+### Entregable 7 · Informe de pruebas técnicas
+
+**Entrega:** 8 de diciembre de 2026, 23:59. **Estado:** informe preparado en [VERIFICATION.md](VERIFICATION.md). Registra 42 pruebas de Flutter aprobadas, respuesta HTTPS 200 de la API y la instalación y arranque del APK Release en Android. Quedan abiertas la prueba de Firebase y la validación del recorrido Android completo con una cuenta ficticia.
+
+**Criterio de cierre:** adjuntar el informe y las evidencias disponibles en la plataforma de entrega. Cada caso debe indicar el resultado esperado y observado, la revisión y, cuando corresponda, la incidencia y su seguimiento. Conservar como pendientes las pruebas que falten ejecutar. La entrega en la plataforma sigue sin confirmarse.
+
+### Entregable 8 · Validación del componente móvil con usuarios
+
+**Entrega:** 9 de diciembre de 2026. **Estado:** pendiente de sesiones y resultados documentados.
+
+**Alcance:** observar a usuarios representativos del rol paciente mientras acceden con un enlace o una cuenta ficticia, localizan un estudio autorizado y abren su informe. Usar datos de prueba y registrar a participantes sin identificarlos en el informe.
+
+**Criterio de cierre:** documentar versión probada, perfiles y cantidad de participantes, tareas, intentos completados y dificultades observadas. Incluir evidencias y vincular cada hallazgo con la tarea correspondiente.
+
+### Entregable 9 · Conclusiones y decisiones para el siguiente incremento
+
+**Entrega:** 11 de diciembre de 2026, 7:30. **Estado:** pendiente de consolidar los hallazgos de los entregables 7 y 8.
+
+**Criterio de cierre:** vincular cada decisión con un hallazgo, definir el cambio propuesto y su prioridad, registrar si está aprobado o pendiente y acordar un responsable y un criterio de verificación. Indicar qué trabajo se pospone. Registrar los cambios aprobados en [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) y actualizar [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
+La plataforma marca los entregables 2 a 6 como completados. Para el 6, la [guía Android](DISTRIBUCION_ANDROID.md) conserva el seguimiento de la evidencia de distribución al evaluador.
+
+## Especificación histórica del incremento web y PWA
+
+> Trabajo móvil del 03/12/2026: conectar enlace, cuenta, estudios, detalle y archivos originales con la API existente. Configuración, contrato y límites en [INTEGRACION_API.md](INTEGRACION_API.md). El alcance del 3 de diciembre se centró en el enlace de laboratorio. La especificación móvil vigente se encuentra en la sección 11.
 
 > Trabajo móvil autorizado el 30/11/2026: implementar y publicar el prototipo Flutter del paciente en la rama `feat/prototipo`. Véase [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Este trabajo utiliza datos ficticios y no modifica los contratos ni los criterios del incremento web INC-01 descrito a continuación.
 
