@@ -1,0 +1,14 @@
+{
+  "name": "MediLink · Paciente",
+  "short_name": "MediLink",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#1c3c42",
+  "description": "Prototipo móvil del paciente con datos de demostración.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "medilink.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,39 @@
+name: Flutter prototipo
+
+on:
+  push:
+    branches: [feat/prototipo]
+  pull_request:
+    paths:
+      - 'medilinkmovil/**'
+      - '.github/workflows/flutter.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: medilinkmovil
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Preparar Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --disable-analytics
+      - name: Instalar dependencias
+        run: flutter pub get
+      - name: Comprobar formato
+        run: dart format --output=none --set-exit-if-changed lib test tool
+      - name: Analizar
+        run: flutter analyze --no-pub
+      - name: Probar con el motor nativo
+        run: flutter test --no-pub --reporter expanded
+      - name: Compilar vista previa
+        run: flutter build web --release --no-pub

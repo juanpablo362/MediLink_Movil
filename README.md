@@ -49,11 +49,47 @@ flutter run -d <id>
 
 El identificador sale en `flutter devices`.
 
-## Probar la aplicación
+## Conectar con la API
 
-1. En acceso, escribe cualquier usuario y cualquier contraseña y pulsa **Entrar**.
-2. El historial muestra tres estudios ficticios. La búsqueda filtra por folio o nombre. Los filtros son Todas, Listas y En proceso.
-3. El detalle de un estudio, Notificaciones, Cuenta y **Abrir con enlace** muestran «En construcción».
+Configura la URL de MediLink, incluyendo `/api/v1`. Por ejemplo, con la API local en el puerto 5080 y un emulador Android:
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5080/api/v1
+```
+
+Para un servidor desplegado:
+
+```powershell
+flutter run --dart-define=API_BASE_URL=https://tu-servidor/api/v1
+```
+
+1. Pulsa **Abrir con enlace** y pega el enlace personal generado por el laboratorio, o su token completo de 43 caracteres. Se aceptan las rutas `/r/<token>` y `/#/r/<token>`. Los antiguos códigos `demo-*` ya no son enlaces válidos.
+2. **Estudios** muestra únicamente los resultados liberados y autorizados por ese enlace. Puedes buscar, abrir el detalle y actualizar la consulta desde la cabecera.
+3. En el detalle, **Consultar PDF** obtiene el documento original. **Ver imágenes del estudio** descarga el DICOM y muestra sus píxeles si es compatible. Ambas pantallas permiten guardar o compartir el original por acción del usuario.
+4. **Cuenta** muestra el nombre del paciente, vigencia del enlace y contacto real del laboratorio. El contrato público actual no incluye fecha de nacimiento, correo del paciente ni médico; esos campos se omiten.
+
+La API verifica permisos y vigencia en cada descarga. La app mantiene la sesión en memoria y vuelve al acceso cuando vence o recibe una denegación. No sustituye errores de red por datos ficticios. La configuración de CORS, Android, el contrato y los límites del visor están en [docs/INTEGRACION_API.md](docs/INTEGRACION_API.md).
+
+## Recorrido de demostración
+
+**Explorar demostración**, o el formulario identificado como demostración, conservan las identidades ficticias `andrea` y `roberto` con cualquier contraseña no vacía. Otros nombres no vacíos abren Andrea. Este recorrido contiene estudios pendientes, PDF generado y un visor ilustrativo, y funciona sin API. Los avisos de este recorrido son locales de demostración. En una sesión real de paciente, los avisos remotos dependen de Firebase y del permiso del dispositivo. El alcance histórico del prototipo está en [docs/PROTOTIPO_FLUTTER.md](docs/PROTOTIPO_FLUTTER.md).
+
+## Vista previa en navegador
+
+Además de los destinos Android e iOS, se incluye web para revisar el mismo código Flutter en un navegador:
+
+```powershell
+cd medilinkmovil
+flutter run -d chrome --web-port 4270 --dart-define=API_BASE_URL=http://127.0.0.1:5080/api/v1
+```
+
+La vista previa PDF en web usa PDF.js, que `printing` carga desde su CDN. Si no está disponible, la pantalla ofrece exportar el documento para abrirlo externamente.
+
+La API debe permitir el origen exacto del navegador en CORS. Consulta la [guía de integración](docs/INTEGRACION_API.md).
+
+## Distribución Android
+
+Consulta la [guía de distribución y permisos](docs/DISTRIBUCION_ANDROID.md) para compilar, instalar y verificar el APK de evaluación.
 
 ## Pruebas
 
@@ -63,3 +99,13 @@ Desde `medilinkmovil/`:
 flutter analyze
 flutter test
 ```
+
+## Contexto del desarrollo
+
+- [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) documenta el propósito, la arquitectura, las reglas y las decisiones del proyecto.
+- [CURRENT_TASK.md](docs/CURRENT_TASK.md) establece qué incluye el incremento, sus límites y sus criterios verificables.
+- [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) organiza los pasos, dependencias, validaciones y evidencias.
+
+El equipo consulta estos archivos antes de empezar un cambio. Cuando trabaja con agentes de IA, los usa para comunicar las decisiones vigentes y los límites del incremento. El responsable de cada cambio actualiza los documentos afectados junto con el código y el revisor comprueba que el alcance y los criterios coincidan con lo implementado. El cierre de las pruebas se registra en [VERIFICATION.md](docs/VERIFICATION.md).
+
+[Repositorio de MediLink Móvil](https://github.com/juanpablo362/MediLink_Movil)

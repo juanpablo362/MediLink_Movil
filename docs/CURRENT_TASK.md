@@ -1,5 +1,37 @@
 # CURRENT_TASK.md — MediLink
 
+## Tarea actual · Unidad 3
+
+**Actualizado el 8 de diciembre de 2026.** Cerrar la medición técnica del componente Android, validar su uso con participantes y usar los resultados para decidir el siguiente incremento.
+
+### Entregable 7 · Informe de pruebas técnicas
+
+**Entrega:** 8 de diciembre de 2026, 23:59. **Estado:** informe preparado en [VERIFICATION.md](VERIFICATION.md). Registra 42 pruebas de Flutter aprobadas, respuesta HTTPS 200 de la API y la instalación y arranque del APK Release en Android. Quedan abiertas la prueba de Firebase y la validación del recorrido Android completo con una cuenta ficticia.
+
+**Criterio de cierre:** adjuntar el informe y las evidencias disponibles en la plataforma de entrega. Cada caso debe indicar el resultado esperado y observado, la revisión y, cuando corresponda, la incidencia y su seguimiento. Conservar como pendientes las pruebas que falten ejecutar. La entrega en la plataforma sigue sin confirmarse.
+
+### Entregable 8 · Validación del componente móvil con usuarios
+
+**Entrega:** 9 de diciembre de 2026. **Estado:** pendiente de sesiones y resultados documentados.
+
+**Alcance:** observar a usuarios representativos del rol paciente mientras acceden con un enlace o una cuenta ficticia, localizan un estudio autorizado y abren su informe. Usar datos de prueba y registrar a participantes sin identificarlos en el informe.
+
+**Criterio de cierre:** documentar versión probada, perfiles y cantidad de participantes, tareas, intentos completados y dificultades observadas. Incluir evidencias y vincular cada hallazgo con la tarea correspondiente.
+
+### Entregable 9 · Conclusiones y decisiones para el siguiente incremento
+
+**Entrega:** 11 de diciembre de 2026, 7:30. **Estado:** pendiente de consolidar los hallazgos de los entregables 7 y 8.
+
+**Criterio de cierre:** vincular cada decisión con un hallazgo, definir el cambio propuesto y su prioridad, registrar si está aprobado o pendiente y acordar un responsable y un criterio de verificación. Indicar qué trabajo se pospone. Registrar los cambios aprobados en [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) y actualizar [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
+La plataforma marca los entregables 2 a 6 como completados. Para el 6, la [guía Android](DISTRIBUCION_ANDROID.md) conserva el seguimiento de la evidencia de distribución al evaluador.
+
+## Especificación histórica del incremento web y PWA
+
+> Trabajo móvil del 03/12/2026: conectar enlace, cuenta, estudios, detalle y archivos originales con la API existente. Configuración, contrato y límites en [INTEGRACION_API.md](INTEGRACION_API.md). El alcance del 3 de diciembre se centró en el enlace de laboratorio. La especificación móvil vigente se encuentra en la sección 11.
+
+> Trabajo móvil autorizado el 30/11/2026: implementar y publicar el prototipo Flutter del paciente en la rama `feat/prototipo`. Véase [PROTOTIPO_FLUTTER.md](PROTOTIPO_FLUTTER.md). Este trabajo utiliza datos ficticios y no modifica los contratos ni los criterios del incremento web INC-01 descrito a continuación.
+
 **Incremento:** INC-01 — Registro de órdenes con operación offline y gestión segura de resultados PDF  
 **Estado:** Especificación propuesta; pendiente de validación del equipo  
 **Versión:** 1.0  
@@ -117,3 +149,23 @@ Este alcance **concreta**, sin sustituir, la prioridad del primer incremento ind
 El incremento se considera terminado solo cuando: (1) los CA-01 a CA-12 se ejecutan y cuentan con evidencia; (2) no hay defectos críticos abiertos de seguridad, pérdida de datos o duplicación; (3) el código y las configuraciones necesarias están documentados; (4) no hay secretos en el repositorio; (5) se demuestra el recorrido completo; y (6) las decisiones originalmente pendientes afectadas por el incremento constan como resueltas y aprobadas.
 
 **Estado actual:** especificación preparada; implementación y aprobación aún no verificadas.
+
+## 11. Especificación del incremento móvil
+
+**Objetivo.** Entregar una versión Android de MediLink Móvil para que un paciente pueda activar su cuenta o abrir un enlace emitido por el laboratorio, consultar los estudios autorizados y abrir sus archivos.
+
+**Incluye.** Activación y acceso de paciente, consulta por enlace o cuenta, historial y detalle, apertura o exportación de PDF y DICOM, desconexión y reintento, notificaciones opcionales y guía de instalación y permisos. La revisión web/PWA de las secciones anteriores corresponde al alcance general del proyecto.
+
+**Fuera de alcance.** Crear órdenes desde el cliente del paciente, editar expedientes, almacenar expedientes offline, validar el visor para diagnóstico y publicar para iOS. La publicación en tienda requiere una decisión de distribución y firma independiente.
+
+### Criterios de aceptación móvil
+
+1. **MOV-01.** Un Android compatible instala el artefacto de la entrega y abre la pantalla de acceso. Registrar la versión, huella SHA-256, dispositivo, versión de Android y evidencia del arranque.
+2. **MOV-02.** Una cuenta ficticia se activa e inicia sesión. Un código vencido, reutilizado o inválido recibe un error. Tras salir, la sesión anterior deja de servir.
+3. **MOV-03.** Una cuenta o enlace válido solo ve sus estudios y archivos autorizados. El acceso a un resultado ajeno o revocado se rechaza.
+4. **MOV-04.** La app abre un PDF autorizado y permite exportar el original. Un DICOM incompatible muestra un mensaje y ofrece el original cuando está dentro del límite de descarga.
+5. **MOV-05.** Sin conexión, la consulta muestra un error recuperable y puede reintentarse al volver la red.
+6. **MOV-06.** En Android 13 o superior, con Firebase de pruebas configurado, conceder notificaciones permite vincular la instalación y recibir un aviso genérico. Si se deniega, la consulta permanece disponible y no se registra una instalación nueva desde ese intento.
+7. **MOV-07.** Un evaluador obtiene la misma versión por el canal acordado, comprueba la huella y puede seguir la guía de instalación sin acceso al entorno de desarrollo.
+
+El [informe de verificación](VERIFICATION.md) conserva los resultados obtenidos y las comprobaciones Android y de distribución pendientes.

@@ -1,0 +1,9 @@
+# La aplicación Flutter conserva sus propias exclusiones.
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.jks
+*.keystore
+**/key.properties
+**/local.properties
